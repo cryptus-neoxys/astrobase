@@ -1,0 +1,51 @@
+---
+interface Item { id: string; label: string; }
+interface Props { chapters: Item[]; label?: string; }
+const { chapters, label = "Chapters" } = Astro.props;
+---
+
+<nav class="chapter-nav" aria-label={label} data-chapter-nav>
+  <ol>
+    {chapters.map((c, i) => (
+      <li>
+        <a href={`#${c.id}`} data-chapter-link={c.id}>
+          <span class="n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <span class="t">{c.label}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .chapter-nav {
+    position: sticky;
+    top: 76px;
+    z-index: 20;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 10px clamp(16px, 4vw, 40px);
+  }
+  .chapter-nav ol {
+    list-style: none; margin: 0; padding: 6px;
+    display: flex; gap: 6px; flex-wrap: wrap;
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid color-mix(in srgb, var(--void) 12%, transparent);
+    border-radius: 999px;
+    width: fit-content;
+  }
+  .chapter-nav a {
+    display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none; color: var(--void);
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 8px 12px; border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .chapter-nav a:hover { border-color: var(--void); }
+  .chapter-nav a[aria-current="true"] { background: var(--void); color: var(--paper); }
+  .chapter-nav a[aria-current="true"] .n { color: var(--amber); }
+  .n { color: var(--mute); }
+</style>

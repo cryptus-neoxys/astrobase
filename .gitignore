@@ -1,0 +1,35 @@
+# —- dependencies & generated media: never publish —-
+node_modules/
+dist/
+.astro/
+
+# —- Twitter / capture artifacts: LOCAL ONLY, git-ignored by policy —-
+# single-file film HTMLs, mp4s, stills, scores, posters generated for social
+teardown-out/
+public/films/
+public/posters/generated/
+captures/
+*.mp4
+*.mov
+# playwright / ffmpeg scratch
+playwright-report/
+test-results/
+
+# —- env & OS —-
+.env
+.env.*
+.DS_Store
+
+# —- film slate (SWARM-4): every output class of sims/build.mjs + sims/capture.mjs —-
+# enforced by scripts/no-artifacts-committed.sh — never weaken or trim these patterns.
+# film shells, mp4/mov/webm encodes, stills, captures, reports: RUN-LOCAL ONLY.
+teardown-out/**
+public/films/**
+public/posters/generated/**
+captures/**
+*.mp4
+*.mov
+*.webm
+# capture scratch (ffmpeg pipes / playwright temp) always under teardown-out/
+teardown-out/.cache/
+.playwright-tmp/

@@ -1,0 +1,46 @@
+---
+interface Gauge { label: string; value: string; unit?: string; confidence: "confirmed" | "derived" | "est."; hint?: string; }
+interface Props { gauges: Gauge[]; island?: string; }
+const { gauges, island = "" } = Astro.props;
+---
+
+<ul class="gauges" data-gauge-strip data-island-target={island || undefined}>
+  {gauges.map((g) => (
+    <li data-confidence={g.confidence} title={g.hint ?? `${g.label} — ${g.confidence}`}>
+      <span class="g-label">{g.label}</span>
+      <span class="g-value">
+        {/* SSR number; island JS hydrates via textContent only */}
+        <span data-gauge-value>{g.value}</span>
+        {g.unit ? <span class="g-unit">{g.unit}</span> : null}
+      </span>
+      <span class="g-conf">{g.confidence}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .gauges {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: color-mix(in srgb, var(--void) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--void) 14%, transparent);
+    border-radius: 14px; overflow: hidden;
+  }
+  .gauges li { background: var(--paper); padding: 14px 16px; display: grid; gap: 6px; }
+  .g-label {
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute);
+  }
+  .g-value { font-size: 28px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .g-unit { font-size: 13px; font-weight: 400; color: var(--mute); margin-left: 6px; }
+  .g-conf {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    width: fit-content; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--void) 20%, transparent);
+    color: #333;
+  }
+  li[data-confidence="confirmed"] .g-conf { background: color-mix(in srgb, var(--amber) 30%, var(--paper)); border-color: var(--amber); }
+  li[data-confidence="derived"] .g-conf { background: #eee; }
+  li[data-confidence="est."] .g-conf { border-style: dashed; color: var(--mute); }
+</style>

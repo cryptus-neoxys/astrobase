@@ -1,0 +1,308 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  ogImage?: string;
+}
+import "../styles/tokens.css";
+
+const {
+  title,
+  description,
+  path = "/",
+  ogImage = "/posters/hero-pale.jpg",
+} = Astro.props;
+
+const site = "https://astrobase-teardown.local";
+const canonical = new URL(path, site).toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Astrobase Teardown — Tribute" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <meta name="theme-color" content="#f8faff" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23f8faff'/><circle cx='8' cy='8' r='3' fill='%230d0d0d'/><circle cx='8' cy='8' r='5.5' fill='none' stroke='%23ffb829' stroke-width='1.5'/></svg>" />
+
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Astrobase Teardown — Independent Tribute",
+      "url": site,
+      "description": "Static tribute prototype studying staged ascent engineering. Original code, copy, and CG. Not affiliated with Astrobase.",
+      "sameAs:": [],
+    })} />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header id="site-header" class="site-header">
+      <div class="bar">
+        <div class="zone zone-brand">
+          <a class="brand" href="/" aria-label="Astrobase teardown tribute — home">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-word">ASTROBASE <em>TEARDOWN</em></span>
+          </a>
+        </div>
+
+        <nav class="zone zone-nav" aria-label="Primary">
+          <a href="/everest">Everest</a>
+          <a href="/launcher">Launcher</a>
+          <a href="/company">Company</a>
+        </nav>
+
+        <div class="zone zone-cta">
+          <span class="micro" aria-hidden="true">TRIBUTE · STATIC</span>
+          <a class="cta" href="/everest">View engine</a>
+          <details class="mobile-nav">
+            <summary aria-label="Open menu">Menu</summary>
+            <nav aria-label="Mobile">
+              <a href="/">Index</a>
+              <a href="/everest">Everest</a>
+              <a href="/launcher">Launcher</a>
+              <a href="/company">Company</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-canvas-slot" data-canvas-slot="footer" aria-hidden="true">
+        <!-- Sticky-canvas islands may dock a muted loop here. Static baseline renders nothing. -->
+      </div>
+
+      <div class="footer-grid">
+        <div>
+          <p class="micro">ASTROBASE TEARDOWN — TRIBUTE</p>
+          <p class="disclaimer">
+            Independent tribute prototype. Original code, copy, and CG geometry.
+            Not affiliated with, endorsed by, or connected to Astrobase.
+            No source assets reused.
+          </p>
+        </div>
+        <nav aria-label="Socials">
+          <p class="micro">SIGNALS</p>
+          <ul>
+            <li><a href="https://x.com" rel="noopener">X</a></li>
+            <li><a href="https://youtube.com" rel="noopener">YouTube</a></li>
+            <li><a href="https://linkedin.com" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </nav>
+        <div>
+          <p class="micro">FIELD SITES</p>
+          <ul class="locations">
+            <li>Studio — Bengaluru</li>
+            <li>Range — Sriharikota</li>
+            <li>Test — Kochi Coast</li>
+          </ul>
+        </div>
+      </div>
+      <p class="micro footer-base">STATIC BUILD · NO TRACKING · REDUCED-MOTION SAFE</p>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const header = document.getElementById("site-header");
+        if (!header) return;
+        let last = 0;
+        const onScroll = () => {
+          const y = window.scrollY || 0;
+          header.classList.toggle("is-scrolled", y > 8);
+          // Hide on scroll down past hero, reveal on scroll up. Progressive enhancement only.
+          if (y > 480 && y > last + 4) header.classList.add("is-hidden");
+          else if (y < last - 4 || y < 480) header.classList.remove("is-hidden");
+          last = y;
+        };
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+      })();
+    </script>
+
+    <style is:global>
+      @import "../styles/tokens.css";
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--void);
+        font-family: var(--font-display);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      ::selection { background: var(--amber); color: var(--void); }
+
+      .micro {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--mute);
+        margin: 0;
+      }
+
+      .skip-link {
+        position: fixed;
+        top: calc(8 * var(--u));
+        left: calc(8 * var(--u));
+        z-index: 100;
+        background: var(--void);
+        color: var(--paper);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 10px 14px;
+        border-radius: 999px;
+        transform: translateY(-300%);
+        transition: transform 240ms var(--ease-in);
+      }
+      .skip-link:focus-visible { transform: none; outline: 2px solid var(--amber); }
+
+      /* —- header: 3-zone —- */
+      .site-header {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 50;
+        transition: transform 420ms var(--ease-in), background 300ms var(--ease-in);
+        background: color-mix(in srgb, var(--paper) 82%, transparent);
+      }
+      .site-header.is-scrolled {
+        background: color-mix(in srgb, var(--paper) 72%, transparent);
+        backdrop-filter: blur(14px) saturate(1.2);
+        -webkit-backdrop-filter: blur(14px) saturate(1.2);
+        border-bottom: 1px solid color-mix(in srgb, var(--void) 10%, transparent);
+      }
+      .site-header.is-hidden { transform: translateY(-110%); }
+      .site-header .bar {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: calc(16 * var(--u));
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 14px clamp(16px, 4vw, 40px);
+      }
+      .zone-brand { justify-self: start; }
+      .zone-nav { justify-self: center; display: flex; gap: 28px; }
+      .zone-cta { justify-self: end; display: flex; align-items: center; gap: 16px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+      .brand-mark {
+        width: 22px; height: 22px; border-radius: 50%;
+        border: 2px solid var(--void);
+        background: radial-gradient(circle at 50% 50%, var(--void) 0 4px, transparent 4.5px),
+          conic-gradient(from 0deg, var(--amber) 0 18%, transparent 18% 100%);
+      }
+      .brand-word { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em; }
+      .brand-word em { font-style: normal; color: var(--mute); }
+      .zone-nav a {
+        font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em;
+        text-transform: uppercase; text-decoration: none; color: var(--void);
+        border-bottom: 1px solid transparent; padding-bottom: 2px;
+      }
+      .zone-nav a:hover { border-color: var(--amber); }
+      .cta {
+        font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em;
+        text-transform: uppercase; text-decoration: none;
+        background: var(--void); color: var(--paper);
+        padding: 10px 16px; border-radius: 999px;
+      }
+      .cta:hover { background: #000; box-shadow: 0 0 0 3px var(--amber); }
+
+      .mobile-nav { display: none; position: relative; }
+      .mobile-nav summary {
+        list-style: none; cursor: pointer;
+        font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em;
+        text-transform: uppercase; border: 1px solid var(--void);
+        padding: 9px 14px; border-radius: 999px; background: var(--paper);
+      }
+      .mobile-nav summary::-webkit-details-marker { display: none; }
+      .mobile-nav nav {
+        position: absolute; right: 0; top: calc(100% + 8px);
+        background: var(--paper); border: 1px solid var(--hairline);
+        border-radius: 14px; padding: 8px; min-width: 180px;
+        display: flex; flex-direction: column;
+      }
+      .mobile-nav nav a {
+        padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--void);
+        font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+      }
+      .mobile-nav nav a:hover { background: color-mix(in srgb, var(--amber) 22%, var(--paper)); }
+      @media (max-width: 860px) {
+        .zone-nav, .zone-cta .micro { display: none; }
+        .mobile-nav { display: block; }
+        .site-header .bar { grid-template-columns: auto 1fr auto; }
+        .zone-nav { display: none; }
+      }
+
+      main { display: block; padding-top: 64px; }
+
+      /* —- footer —- */
+      .site-footer {
+        border-top: 1px solid color-mix(in srgb, var(--void) 12%, transparent);
+        background: var(--paper);
+        padding: clamp(32px, 5vw, 64px) clamp(16px, 4vw, 40px) 28px;
+      }
+      .footer-canvas-slot { min-height: 2px; }
+      .footer-grid {
+        max-width: 1440px; margin: 0 auto;
+        display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px;
+      }
+      .disclaimer { font-size: 14px; line-height: 1.65; max-width: 46ch; color: #333; }
+      .site-footer ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+      .site-footer a { color: var(--void); }
+      .site-footer a:hover { color: #000; text-decoration-color: var(--amber); }
+      .locations { font-size: 14px; }
+      .footer-base { max-width: 1440px; margin: 32px auto 0; }
+
+      /* —- scroll-driven chrome reveals (baseline, no GSAP) —- */
+      .reveal {
+        animation: rise 700ms var(--ease-in) both;
+        animation-timeline: view();
+        animation-range: entry 8% cover 28%;
+      }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(26px); }
+        to { opacity: 1; transform: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+        .reveal { animation: none; opacity: 1; transform: none; }
+        .site-header { transition: none; }
+      }
+
+      :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+    </style>
+  </body>
+</html>

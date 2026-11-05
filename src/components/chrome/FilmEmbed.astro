@@ -1,0 +1,34 @@
+---
+interface Props {
+  poster: string;
+  title: string;
+  film?: string;
+  caption?: string;
+}
+const { poster, title, film = "", caption = "" } = Astro.props;
+---
+
+<figure class="film" data-film-embed>
+  <video
+    playsinline
+    preload="metadata"
+    poster={poster}
+    controls
+    aria-label={title}
+    data-film={film || undefined}
+  >
+    {/* Poster only in static output. Island JS attaches src from data-film on interaction. */}
+  </video>
+  {caption ? <figcaption class="micro">{caption}</figcaption> : null}
+</figure>
+
+<style>
+  .film { margin: 0; display: grid; gap: 10px; }
+  .film video {
+    width: 100%; aspect-ratio: 16 / 9; display: block;
+    background: var(--stage);
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--void) 14%, transparent);
+    object-fit: cover;
+  }
+</style>

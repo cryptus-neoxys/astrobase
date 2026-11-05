@@ -1,0 +1,23 @@
+:root {
+  /* Re-implemented taste, own token names (cf. Troop A audit — do not copy chunk names) */
+  --void: #0d0d0d;
+  --stage: #111214;
+  --abyss: #020203;
+  --paper: #f8faff;
+  --hairline: #a9a9a9;
+  --mute: #898989;
+  --amber: #ffb829;
+  --glass: #6b6b6b80;
+  --glass-dark: #37373780;
+
+  /* 1440-unit fluid system (own name, same math as observed) */
+  --u: clamp(0.5px, 100vw / 1440, 1px);
+
+  /* Teardown taste constants (Troop D §1.8) */
+  --ease-in: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.6, 0, 0.9, 0.35);
+  --ease-state: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}

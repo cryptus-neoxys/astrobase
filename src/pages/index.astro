@@ -1,0 +1,119 @@
+---
+import Base from "../layouts/Base.astro";
+import Chapter from "../components/chrome/Chapter.astro";
+import FilmEmbed from "../components/chrome/FilmEmbed.astro";
+---
+
+<Base
+  title="Astrobase Teardown — Engines, Staged Flight, Tribute Engineering Notes"
+  description="Independent static tribute to staged-launch engineering: engine deep-dives, launcher mission logic, and studio notes. Original copy, code, and CG."
+  path="/"
+>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="micro reveal">ENGINEERED ASCENT · TRIBUTE STUDY · 001</p>
+      <h1 class="reveal">Rockets are promises kept in stages.</h1>
+      <p class="lede reveal">
+        This is an independent study of how heavy machines leave the ground —
+        built from original models, plain declarations, and staged logic.
+        No borrowed assets. No borrowed words.
+      </p>
+      <p class="myth reveal" aria-label="Myth line">Like a lighthouse that learns to run, the pad holds still so the sky can move.</p>
+      <div class="hero-actions reveal">
+        <a class="btn solid" href="/everest">Open Everest engine</a>
+        <a class="btn ghost" href="/launcher">Follow the launcher</a>
+      </div>
+      <dl class="hero-data reveal">
+        <div><dt>Scope</dt><dd>2 machines · 4 pages</dd></div>
+        <div><dt>Render</dt><dd>Static · zero-JS baseline</dd></div>
+        <div><dt>Motion</dt><dd>CSS view-timeline</dd></div>
+      </dl>
+    </div>
+    <div class="machine reveal" role="img" aria-label="Pale studio render slot for launch vehicle">
+      <span class="micro">MACHINE SLOT · 65VH · ISLAND MOUNTS HERE</span>
+      <div class="machine-frame" data-canvas-slot="index-hero"></div>
+    </div>
+  </section>
+
+  <section class="mission reveal" aria-labelledby="mission-title">
+    <p class="micro">MISSION · WHY STAGES EXIST</p>
+    <h2 id="mission-title">Drop weight to gain sky.</h2>
+    <p>Every launcher is a negotiation with mass. Tanks empty, engines quit, structure lets go — each farewell buys velocity. We document that exchange the way engineers log it: thrust, flow, pressure, time.</p>
+    <p class="myth" aria-label="Myth line">Shedding is the oldest form of flight; even rivers drop their banks to reach the sea.</p>
+  </section>
+
+  <Chapter id="everest-teaser" index="01" kicker="EVEREST · ENGINE" title="One chamber, held thunder." myth="A furnace with manners — it shouts, but it never stutters.">
+    <p>The Everest-class chamber turns dense propellant into steady push. Start sequence, mainstage, shutdown — each phase metered like a pulse.</p>
+    <p class="mono">THROTTLE T ∈ [0, 1.10] · CONFIDENCE: LABELED PER GAUGE</p>
+    <p><a href="/everest">Read the engine study →</a></p>
+  </Chapter>
+
+  <Chapter id="launcher-teaser" index="02" kicker="LAUNCHER · VEHICLE" title="A tower that unbuilds itself upward." myth="As deliberate as scaffolding struck floor by floor while the building climbs.">
+    <p>Mission clock from liftoff to orbit. The stack lightens itself on schedule so the last stage arrives with something left to give.</p>
+    <p class="mono">MISSION CLOCK T ∈ [0, 500]S · CONFIDENCE: LABELED PER GAUGE</p>
+    <p><a href="/launcher">Follow the mission →</a></p>
+  </Chapter>
+
+  <section class="placeholders" aria-label="News, timeline, careers">
+    <div class="ph reveal">
+      <p class="micro">NEWS · PLACEHOLDER</p>
+      <h2>Flight notes, as they happen.</h2>
+      <ul><li>Test log 04 — chamber holds mainstage</li><li>Test log 03 — valve timing trimmed</li><li>Test log 02 — range window opens</li></ul>
+    </div>
+    <div class="ph reveal">
+      <p class="micro">TIMELINE · PLACEHOLDER</p>
+      <h2>From sketch to static fire.</h2>
+      <ol><li>Model the chamber</li><li>Mount the story canvas</li><li>Publish the film stills</li></ol>
+    </div>
+    <div class="ph reveal">
+      <p class="micro">CAREERS · PLACEHOLDER</p>
+      <h2>Build with steady hands.</h2>
+      <p>Propulsion notes, web craft, range photography. One inbox, human replies.</p>
+      <p class="mono">STUDIO — BENGALURU · RANGE — SRIHARIKOTA</p>
+    </div>
+  </section>
+
+  <section class="film-slot">
+    <FilmEmbed poster="/posters/hero-pale.jpg" title="Tribute film still — pale studio, single amber accent" caption="FILM STILL · POSTER ONLY · MOTION MOUNTS IN ISLAND" />
+  </section>
+
+  <style>
+    .hero {
+      max-width: 1440px; margin: 0 auto;
+      padding: clamp(36px, 6vw, 96px) clamp(16px, 4vw, 40px);
+      display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(20px, 4vw, 56px); align-items: end;
+    }
+    h1 { font-size: clamp(44px, 6.4vw, 96px); line-height: 0.98; letter-spacing: -0.03em; margin: 16px 0; text-wrap: balance; }
+    .lede { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.6; max-width: 52ch; }
+    .myth { font-style: italic; color: #333; max-width: 44ch; }
+    .hero-actions { display: flex; gap: 12px; margin: 22px 0; flex-wrap: wrap; }
+    .btn { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; padding: 12px 20px; border-radius: 999px; }
+    .btn.solid { background: var(--void); color: var(--paper); }
+    .btn.solid:hover { box-shadow: 0 0 0 3px var(--amber); }
+    .btn.ghost { border: 1px solid var(--void); color: var(--void); }
+    .hero-data { display: flex; gap: 28px; margin: 0; }
+    .hero-data div { display: grid; gap: 4px; }
+    .hero-data dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
+    .hero-data dd { margin: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .machine {
+      height: 65vh; min-height: 420px; max-height: 720px;
+      background: linear-gradient(180deg, #eef1f6, #e2e6ee);
+      border: 1px solid color-mix(in srgb, var(--void) 12%, transparent);
+      border-radius: 18px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .machine-frame { flex: 1; border-radius: 12px; background: repeating-linear-gradient(90deg, #dfe4ec 0 1px, transparent 1px 48px), var(--stage); }
+    .mission { max-width: 1440px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 48px; }
+    .mission h2, .placeholders h2 { font-size: clamp(34px, 3.6vw, 52px); letter-spacing: -0.02em; line-height: 1.05; margin: 12px 0; }
+    .mission p { max-width: 68ch; line-height: 1.7; }
+    .placeholders { max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .ph { border: 1px solid color-mix(in srgb, var(--void) 12%, transparent); border-radius: 16px; padding: 22px; background: #fff; }
+    .ph ul, .ph ol { padding-left: 20px; line-height: 1.7; }
+    .film-slot { max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 80px; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .placeholders { grid-template-columns: 1fr; }
+    }
+  </style>
+</Base>

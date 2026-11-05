@@ -1,0 +1,110 @@
+---
+import Base from "../layouts/Base.astro";
+import Chapter from "../components/chrome/Chapter.astro";
+import ChapterNav from "../components/chrome/ChapterNav.astro";
+import GaugeStrip from "../components/chrome/GaugeStrip.astro";
+
+const chapters = [
+  { id: "ev-ignition", label: "Ignition" },
+  { id: "ev-mainstage", label: "Mainstage" },
+  { id: "ev-throttle", label: "Throttle" },
+  { id: "ev-shutdown", label: "Shutdown" },
+];
+---
+
+<Base
+  title="Everest Engine — Chamber Study | Astrobase Teardown Tribute"
+  description="Static tribute study of the Everest-class engine: ignition, mainstage, deep throttle, and shutdown. Original copy and CG hooks."
+  path="/everest"
+>
+  <section class="hero">
+    <p class="micro reveal">EVEREST · ENGINE STUDY · T ∈ [0, 1.10]</p>
+    <h1 class="reveal">Pressure, shaped into purpose.</h1>
+    <p class="lede reveal">One chamber. One job: convert stored chemistry into measured push, without drama. What follows is a static telling — the live model mounts in the canvas island.</p>
+    <p class="myth reveal">Patient as a dam, fierce as the river it releases.</p>
+    <dl class="hero-data reveal">
+      <div><dt>Input</dt><dd>Throttle T · 0 → 1.10</dd></div>
+      <div><dt>Phases</dt><dd>4 chapters</dd></div>
+      <div><dt>Models</dt><dd>machines/everest (other swarm)</dd></div>
+    </dl>
+  </section>
+
+  <GaugeStrip
+    island="everest"
+    gauges={[
+      { label: "Chamber pressure", value: "12.4", unit: "MPa", confidence: "derived", hint: "Illustrative static value; live model owns truth." },
+      { label: "Thrust", value: "980", unit: "kN", confidence: "est.", hint: "Static placeholder; hydrated by island via textContent." },
+      { label: "Throttle", value: "1.00", unit: "T", confidence: "confirmed", hint: "Input domain confirmed by spec." },
+      { label: "Isp (vac)", value: "342", unit: "s", confidence: "derived" },
+    ]}
+  />
+
+  <ChapterNav chapters={chapters} />
+
+  {/* Sticky canvas story: canvas + poster fallback. Island JS (GSAP, other swarm) enhances; static stays legible. */}
+  <section class="story" data-story="everest" data-island="everest" aria-label="Everest engine story canvas">
+    <div class="stage">
+      <canvas id="everest-canvas" data-canvas="everest" width="1280" height="720" aria-label="Everest engine 3D stage. Static poster shown until island hydrates."></canvas>
+      <img
+        class="poster-fallback"
+        src="/posters/everest-pale.jpg"
+        alt="Pale studio poster of Everest engine — static fallback"
+        loading="eager"
+        decoding="async"
+        data-poster-fallback
+      />
+      <p class="micro stage-note">CANVAS ISLAND · GSAP ONLY INSIDE · STATIC POSTER BELOW</p>
+    </div>
+
+    <div class="story-note">
+      <p class="micro">HOW HYDRATION WORKS</p>
+      <p>SSR numbers above are truth until the island loads. Island scripts update <code>data-gauge-value</code> nodes via <code>textContent</code> and paint this canvas. No GSAP in chrome.</p>
+    </div>
+  </section>
+
+  <Chapter id="ev-ignition" index="01" kicker="IGNITION · SEQUENCE" title="Light, then commit." myth="Sudden as a struck match, steady as a held breath.">
+    <p>Igniters confirm flame before the valves open fully. The controller watches pressure rise and permits mainstage only when the rise is smooth. Hesitation here saves hardware later.</p>
+    <p class="mono">T 0 → 0.25 · EVENT: IGNITER CONFIRM · CONF: DERIVED</p>
+  </Chapter>
+
+  <Chapter id="ev-mainstage" index="02" kicker="MAINSTAGE · FULL PUSH" title="The long, level roar." myth="Like a choir holding one note so the hall itself hums.">
+    <p>At full throttle the chamber finds its voice — flow, pressure, and cooling in balance. The mount reads load the way a scale reads weight: constantly, without comment.</p>
+    <p class="mono">T 0.90 → 1.00 · THRUST ≈ 980 KN · CONF: EST.</p>
+  </Chapter>
+
+  <Chapter id="ev-throttle" index="03" kicker="THROTTLE · DEEP RANGE" title="Strength, turned down gently." myth="Power that can whisper is trusted to shout.">
+    <p>Push past unity to 1.10 for ascent margin, or ease back for limits. The valve map is linearized so a pilot's hand and an autopilot's loop agree on what a percent means.</p>
+    <p class="mono">T 0.40 → 1.10 · MAP: LINEARIZED · CONF: CONFIRMED DOMAIN</p>
+  </Chapter>
+
+  <Chapter id="ev-shutdown" index="04" kicker="SHUTDOWN · TAIL-OFF" title="Close the tap, keep the dignity." myth="Even thunder learns how to leave a room quietly.">
+    <p>Valves sequence shut, residuals vent, pressure decays along a planned curve. A clean tail-off is the difference between a landing and litter.</p>
+    <p class="mono">T → 0 · PURGE + VENT · CONF: DERIVED</p>
+  </Chapter>
+
+  <style>
+    .hero { max-width: 1440px; margin: 0 auto; padding: clamp(36px, 6vw, 88px) clamp(16px, 4vw, 40px) 24px; }
+    h1 { font-size: clamp(40px, 6vw, 88px); letter-spacing: -0.03em; line-height: 0.98; margin: 14px 0; }
+    .lede { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.6; max-width: 60ch; }
+    .myth { font-style: italic; color: #333; }
+    .hero-data { display: flex; gap: 28px; flex-wrap: wrap; margin: 18px 0 0; }
+    .hero-data dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
+    .hero-data dd { margin: 0; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+    :global(.gauges) { max-width: 1440px; margin: 12px auto; width: calc(100% - clamp(32px, 8vw, 80px)); }
+    .story { max-width: 1440px; margin: 24px auto 0; padding: 0 clamp(16px, 4vw, 40px); }
+    .stage {
+      position: sticky; top: 64px;
+      height: 65vh; min-height: 440px; max-height: 740px;
+      border-radius: 18px; overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--void) 12%, transparent);
+      background: var(--stage);
+    }
+    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .poster-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    /* Island hides poster once WebGL is live; static keeps it. */
+    .stage.is-live .poster-fallback { display: none; }
+    .stage-note { position: absolute; left: 14px; bottom: 12px; background: color-mix(in srgb, var(--paper) 86%, transparent); padding: 6px 10px; border-radius: 999px; }
+    .story-note { max-width: 68ch; line-height: 1.7; padding: 18px 4px; color: #333; }
+    .story-note code { font-family: var(--font-mono); font-size: 13px; background: #eee; padding: 1px 6px; border-radius: 6px; }
+  </style>
+</Base>

@@ -1,0 +1,52 @@
+---
+import Base from "../layouts/Base.astro";
+import Chapter from "../components/chrome/Chapter.astro";
+---
+
+<Base
+  title="Company — Studio Notes | Astrobase Teardown Tribute"
+  description="About this independent tribute prototype: method, timeline, news, and careers placeholders. Original copy throughout."
+  path="/company"
+>
+  <section class="hero">
+    <p class="micro reveal">COMPANY · STUDIO NOTES · 004</p>
+    <h1 class="reveal">A small team studying big departures.</h1>
+    <p class="lede reveal">We build static-first explainers for machines that move. This prototype is a taste study: pale rooms, one amber thread, numbers that admit what they don't know.</p>
+    <p class="myth reveal">Curious as cartographers, careful as weld inspectors.</p>
+  </section>
+
+  <Chapter id="method" index="01" kicker="METHOD · HOW WE TELL" title="Declare first, animate later." myth="A good diagram is a promise the motion keeps.">
+    <p>Every page ships as readable static copy with server-rendered gauges. Canvas islands enhance — never replace — the telling. If WebGL fails, the poster and the paragraph remain.</p>
+    <p class="mono">BASELINE: CSS VIEW-TIMELINE · ISLANDS: GSAP INSIDE CANVAS ONLY</p>
+  </Chapter>
+
+  <Chapter id="timeline" index="02" kicker="TIMELINE · PLACEHOLDER" title="From notebook to pad." myth="Slow work, then one fast morning.">
+    <div class="rows">
+      <p><strong>Q1 — Model.</strong> Chamber and mission math drafted in the open. Placeholder entry.</p>
+      <p><strong>Q2 — Mount.</strong> Story canvases docked; posters generated locally, never committed. Placeholder entry.</p>
+      <p><strong>Q3 — Publish.</strong> Static build, film stills, flight notes. Placeholder entry.</p>
+    </div>
+  </Chapter>
+
+  <Chapter id="news" index="03" kicker="NEWS · PLACEHOLDER" title="Notes from the stand." myth="Small updates, honestly dated.">
+    <ul class="list">
+      <li>Stand log 04 — tail-off curve matches plan <span class="micro">PLACEHOLDER</span></li>
+      <li>Stand log 03 — throttle map linearized <span class="micro">PLACEHOLDER</span></li>
+      <li>Stand log 02 — poster palette locked to pale + amber <span class="micro">PLACEHOLDER</span></li>
+    </ul>
+  </Chapter>
+
+  <Chapter id="careers" index="04" kicker="CAREERS · PLACEHOLDER" title="Steady hands wanted." myth="We hire people who read the gauge twice.">
+    <p>Open threads: propulsion notes, interactive craft, range documentation. Write one paragraph about something you measured. Humans reply.</p>
+    <p class="mono">STUDIO — BENGALURU · RANGE — SRIHARIKOTA · TEST — KOCHI COAST</p>
+  </Chapter>
+
+  <style>
+    .hero { max-width: 1440px; margin: 0 auto; padding: clamp(36px, 6vw, 88px) clamp(16px, 4vw, 40px) 24px; }
+    h1 { font-size: clamp(40px, 6vw, 84px); letter-spacing: -0.03em; line-height: 0.98; margin: 14px 0; max-width: 16ch; }
+    .lede { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.6; max-width: 60ch; }
+    .myth { font-style: italic; color: #333; }
+    .rows p, .list li { line-height: 1.7; max-width: 62ch; }
+    .list { padding-left: 20px; display: grid; gap: 10px; }
+  </style>
+</Base>

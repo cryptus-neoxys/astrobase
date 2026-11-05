@@ -1,0 +1,25 @@
+{
+  "name": "astrobase-teardown",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "film:everest": "node sims/build.mjs everest-film",
+    "film:vehicle": "node sims/build.mjs vehicle-film"
+  },
+  "dependencies": {
+    "astro": "^7.4.7",
+    "gsap": "^3.15.1",
+    "tailwindcss": "^4.3.4",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.4",
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.28.1",
+    "playwright": "^1.58.2"
+  }
+}
