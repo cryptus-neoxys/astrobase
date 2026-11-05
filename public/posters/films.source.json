@@ -1,0 +1,25 @@
+{
+  "slate": "S1",
+  "axis": "u_F = filmSeconds / totalSeconds (see docs/facilities-chapters.md)",
+  "policy": "ALL raster posters are generated into public/posters/generated/ (git-ignored). Files listed here are SOURCE only — committable text/config, no binaries.",
+  "posters": [
+    {
+      "film": "everest-film",
+      "sizes": ["16x9", "9x16"],
+      "posterBeat": { "u": 0.0, "seconds": 0 },
+      "rule": "frame-0 = thumbnail (timeline keyframes[0].poster = true)",
+      "slate": "EVEREST",
+      "chapters": ["POWERHEAD", "PREBURNERS", "CHAMBER", "NOZZLE"],
+      "source": null
+    },
+    {
+      "film": "vehicle-film",
+      "sizes": ["16x9", "9x16"],
+      "posterBeat": { "u": 0.0, "seconds": 0 },
+      "rule": "frame-0 = thumbnail (timeline keyframes[0].poster = true)",
+      "slate": "VEHICLE",
+      "chapters": ["STACK", "SEP", "RECOVERY"],
+      "source": null
+    }
+  ]
+}

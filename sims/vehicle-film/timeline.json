@@ -1,0 +1,22 @@
+{
+  "film": "vehicle-film",
+  "fps": 60,
+  "seconds": 82,
+  "//": "Film seconds t [0,82] -> machine simT [0,500]s (u = t/500) via piecewise-linear keyframes BELOW (main.ts interpolates). Chapters: STACK / SEP / RECOVERY — same order as the mission. frame-0 (t=0, poster:true) is the thumbnail rule: main.ts must render it synchronously at boot.",
+  "keyframes": [
+    { "t": 0.0,  "simT": 0,   "label": "poster-pad",        "poster": true, "chapter": "STACK" },
+    { "t": 8.0,  "simT": 27,  "label": "liftoff-clear",     "chapter": "STACK" },
+    { "t": 16.0, "simT": 84,  "label": "gimbal-maxq",       "chapter": "STACK" },
+    { "t": 26.0, "simT": 137, "label": "burndown",          "chapter": "STACK" },
+    { "t": 30.0, "simT": 158, "label": "meco",              "chapter": "STACK" },
+    { "t": 34.0, "simT": 179, "label": "sep-ring",          "chapter": "SEP" },
+    { "t": 40.0, "simT": 213, "label": "fairing-jettison",  "chapter": "SEP" },
+    { "t": 46.0, "simT": 246, "label": "boostback-start",   "chapter": "SEP" },
+    { "t": 52.0, "simT": 280, "label": "boostback-end",     "chapter": "SEP" },
+    { "t": 58.0, "simT": 324, "label": "booster-apogee",    "chapter": "RECOVERY" },
+    { "t": 66.0, "simT": 364, "label": "coast-om",          "chapter": "RECOVERY" },
+    { "t": 74.0, "simT": 406, "label": "entry-burn",        "chapter": "RECOVERY" },
+    { "t": 80.0, "simT": 485, "label": "landing-burn",      "chapter": "RECOVERY" },
+    { "t": 82.0, "simT": 500, "label": "touchdown-slate",   "chapter": "RECOVERY" }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "film": "everest-film",
+  "fps": 60,
+  "seconds": 66,
+  "//": "Film seconds t [0,66] -> machine simT [0,1.10] via piecewise-linear keyframes BELOW (main.ts interpolates). Chapters: POWERHEAD / PREBURNERS / CHAMBER / NOZZLE — same order as the teardown. frame-0 (t=0, poster:true) is the thumbnail rule: main.ts must render it synchronously at boot.",
+  "keyframes": [
+    { "t": 0.0,  "simT": 0.00, "label": "poster-park",     "poster": true, "chapter": "POWERHEAD" },
+    { "t": 6.0,  "simT": 0.10, "label": "gantry-clear",     "chapter": "POWERHEAD" },
+    { "t": 10.0, "simT": 0.18, "label": "valve-crack",      "chapter": "POWERHEAD" },
+    { "t": 14.0, "simT": 0.25, "label": "openup-exploded",  "chapter": "POWERHEAD" },
+    { "t": 18.0, "simT": 0.35, "label": "preburner-tour-a", "chapter": "PREBURNERS" },
+    { "t": 26.0, "simT": 0.43, "label": "preburner-tour-b", "chapter": "PREBURNERS" },
+    { "t": 30.0, "simT": 0.47, "label": "seal-purge",       "chapter": "PREBURNERS" },
+    { "t": 34.0, "simT": 0.50, "label": "seal-closed",      "chapter": "PREBURNERS" },
+    { "t": 36.5, "simT": 0.56, "label": "ignition-spark",   "chapter": "CHAMBER" },
+    { "t": 40.0, "simT": 0.66, "label": "chamber-press",    "chapter": "CHAMBER" },
+    { "t": 46.0, "simT": 0.82, "label": "mainstage",        "chapter": "CHAMBER" },
+    { "t": 54.0, "simT": 1.00, "label": "rated-max",        "chapter": "CHAMBER" },
+    { "t": 60.0, "simT": 1.06, "label": "overdrive-sheath", "chapter": "NOZZLE" },
+    { "t": 66.0, "simT": 1.10, "label": "overdrive-limit",  "chapter": "NOZZLE" }
+  ]
+}
