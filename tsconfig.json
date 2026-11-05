@@ -1,0 +1,10 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "types": ["three"],
+    "moduleResolution": "bundler",
+    "skipLibCheck": true
+  },
+  "include": ["src", "machines", "sims"],
+  "exclude": ["dist", "node_modules", "teardown-out"]
+}

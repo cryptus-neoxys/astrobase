@@ -20,6 +20,7 @@
     "@tailwindcss/vite": "^4.3.4",
     "@types/three": "^0.187.0",
     "esbuild": "^0.28.1",
-    "playwright": "^1.58.2"
+    "playwright": "^1.58.2",
+    "typescript": "^5.9.3"
   }
 }
