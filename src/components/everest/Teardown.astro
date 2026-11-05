@@ -1,0 +1,352 @@
+---
+// EVEREST teardown island — sticky-canvas scroll chapter.
+// Owns presentation only: every machine number/pose flows from
+// machines/everest/kin.ts through the island runtime
+// (src/client/teardown/everest.ts, lazy-loaded below).
+import GaugeStrip from '../chrome/GaugeStrip.astro';
+import { gauges } from '../../../machines/everest/kin.js';
+import { EVEREST_PARTS } from '../../../machines/everest/parts.js';
+import { EVEREST_GAUGES } from './gauge-spec.js';
+
+interface Props {
+  /** Scroll runway for the scrub, in vh. */
+  scrollLen?: number;
+}
+const { scrollLen = 640 } = Astro.props;
+
+// SSR baseline: rated values at t = 1.0 (kin is the only source)
+const rated = gauges(1);
+const ssrGauges = EVEREST_GAUGES.map((g) => ({
+  label: g.label,
+  value: g.fmt(Number(rated[g.key])),
+  unit: g.unit,
+  confidence: g.conf,
+  hint: `${g.hint ?? g.label} — ${g.conf}`,
+}));
+
+// code-drawn static poster (no assets); the runtime swaps in a live capture
+const posterSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'>
+<rect width='1600' height='900' fill='#f8faff'/>
+<g fill='none' stroke='#a9a9a9' stroke-width='2'>
+<circle cx='800' cy='250' r='34'/>
+<rect x='762' y='284' width='76' height='186' rx='12'/>
+<path d='M762 470 L838 470 L905 700 Q800 748 695 700 Z'/>
+<circle cx='646' cy='300' r='42'/><circle cx='954' cy='300' r='42'/>
+<path d='M742 208 Q700 236 692 296'/><path d='M858 208 Q900 236 908 296'/>
+<path d='M668 252 Q770 168 832 252'/>
+<ellipse cx='800' cy='712' rx='128' ry='16'/>
+</g>
+<g fill='#ffb829'><circle cx='800' cy='250' r='6'/><circle cx='646' cy='300' r='6'/><circle cx='954' cy='300' r='6'/></g>
+<text x='80' y='116' font-family='ui-monospace,monospace' font-size='26' letter-spacing='6' fill='#898989'>EVEREST — FULL-FLOW STAGED CYCLE</text>
+<text x='80' y='824' font-family='ui-monospace,monospace' font-size='22' letter-spacing='4' fill='#898989'>STATIC POSTER · LIVE MODEL MOUNTS ON SCROLL</text>
+</svg>`;
+const posterSrc = `data:image/svg+xml,${encodeURIComponent(posterSvg)}`;
+---
+
+<section
+  class="island"
+  data-everest-island
+  data-state="boot"
+  data-tier="full"
+  data-tour="off"
+  aria-label="Everest engine — interactive teardown"
+  style={`--everest-scroll: ${scrollLen}vh`}
+>
+  <div class="stage">
+    <canvas data-everest-canvas aria-hidden="true"></canvas>
+    <img
+      class="poster"
+      data-everest-poster
+      src={posterSrc}
+      alt="Technical line drawing of the Everest engine — static poster shown until the live model mounts"
+    />
+    <svg class="leaders" data-everest-leaders aria-hidden="true"></svg>
+    <div class="labels" data-everest-labels aria-hidden="true"></div>
+
+    <div class="hud">
+      <div class="hud-top">
+        <div class="band">
+          <p class="micro">MACHINE STATE</p>
+          <p class="band-name" data-everest-band>PARK</p>
+          <p class="band-blurb" data-everest-blurb>safed · valves closed</p>
+          <p class="t-read"><span data-everest-t>0.00</span><span class="t-of">/ 1.10</span></p>
+        </div>
+
+        <div class="chip-cols">
+          <div class="chip-row" role="group" aria-label="Cutaway mode">
+            <button type="button" data-everest-mode="solid" aria-pressed="true">Solid</button>
+            <button type="button" data-everest-mode="glass" aria-pressed="false">Glass</button>
+            <button type="button" data-everest-mode="section" aria-pressed="false">Section</button>
+          </div>
+          <div class="chip-row" role="group" aria-label="Cutaway focus">
+            <button type="button" data-everest-focus="overview" aria-pressed="true">Overview</button>
+            <button type="button" data-everest-focus="powerhead" aria-pressed="false">Powerhead</button>
+            <button type="button" data-everest-focus="injector" aria-pressed="false">Injector</button>
+            <button type="button" data-everest-focus="regen" aria-pressed="false">Regen</button>
+          </div>
+          <div class="chip-row" role="group" aria-label="Isolate and tour">
+            <button type="button" data-everest-isolate>Isolate: off</button>
+            <button type="button" data-everest-tour aria-pressed="false">Auto-tour</button>
+          </div>
+          <div class="chip-row" role="group" aria-label="Render quality" data-everest-tiers>
+            <button type="button" data-tier-idx="0" aria-pressed="true">Full</button>
+            <button type="button" data-tier-idx="1" aria-pressed="false">High</button>
+            <button type="button" data-tier-idx="2" aria-pressed="false">Lite</button>
+            <button type="button" data-tier-poster aria-pressed="false">Poster</button>
+          </div>
+          <p class="micro tour-hint" data-everest-tour-hint hidden>auto-tour running — scroll or drag to take over</p>
+          <button type="button" class="optin" data-everest-optin hidden>Load interactive model</button>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="readouts">
+          <div class="bar" role="img" aria-label="Throttle">
+            <span class="micro">Throttle</span>
+            <span class="track"><span class="fill" data-everest-bar-throttle></span></span>
+          </div>
+          <div class="bar" role="img" aria-label="Explode amount">
+            <span class="micro">Explode <b data-everest-explode-pct>0%</b></span>
+            <span class="track"><span class="fill fill-explode" data-everest-bar-explode></span></span>
+          </div>
+          <label class="scrub">
+            <span class="micro">Throttle override — drag or use arrows</span>
+            <input type="range" min="0" max="1100" step="1" value="0" data-everest-throttle />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="vh" aria-label="Engine parts">
+    {EVEREST_PARTS.map((p) => (<li><strong>{p.label}</strong> — {p.hint}</li>))}
+  </ul>
+
+  <div class="strip" data-everest-strip>
+    <GaugeStrip gauges={ssrGauges} island="everest" />
+    <p class="micro live-flag" data-everest-live>RATED · t = 1.00 · STATIC</p>
+  </div>
+</section>
+
+<script>
+  // Lazy-mount: the three/gsap chunk stays out of the initial payload; the
+  // runtime mounts when the island approaches the viewport.
+  const handles = new WeakMap<HTMLElement, { dispose(): void }>();
+  const roots = document.querySelectorAll<HTMLElement>('[data-everest-island]');
+  for (const root of roots) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        import('../../client/teardown/everest.js').then(({ mountEverestTeardown }) => {
+          handles.get(root)?.dispose();
+          handles.set(root, mountEverestTeardown(root));
+        });
+      },
+      { rootMargin: '600px' },
+    );
+    io.observe(root);
+  }
+</script>
+
+<style>
+  .island {
+    position: relative;
+    height: var(--everest-scroll);
+    background: var(--paper);
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 50% 8%, #ffffff 0%, var(--paper) 55%, #eef1f7 100%);
+  }
+  .stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 700ms var(--ease-in);
+    touch-action: pan-y;
+  }
+  .island[data-state="live"] .stage canvas { opacity: 1; }
+  .island[data-state="live"] .poster { opacity: 0; pointer-events: none; }
+  .island[data-state="poster"] .stage canvas { display: none; }
+  .island[data-state="poster"] .poster { opacity: 1; }
+  .island[data-state="reduced"] .stage canvas { display: none; }
+  .island[data-band="OVERDRIVE"] .band-name { color: var(--amber); }
+  .poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 500ms var(--ease-out);
+  }
+  .leaders, .labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .leaders { width: 100%; height: 100%; }
+
+  .hud {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 84px clamp(16px, 4vw, 40px) 26px;
+    pointer-events: none;
+  }
+  .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  .hud-bottom { display: flex; justify-content: flex-start; }
+  .hud button, .hud input { pointer-events: auto; }
+
+  .band-name {
+    margin: 6px 0 2px;
+    font-size: max(20px, calc(44 * var(--u)));
+    font-weight: 680;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .band-blurb { margin: 0 0 10px; color: #333; font-size: 15px; }
+  .t-read {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: max(13px, calc(34 * var(--u)));
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .t-of { color: var(--mute); font-size: 0.5em; margin-left: 0.5em; }
+
+  .chip-cols { display: grid; gap: 8px; justify-items: end; }
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip-row button {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--void) 16%, transparent);
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--void);
+    cursor: pointer;
+    transition: border-color 160ms var(--ease-out), background 160ms var(--ease-out);
+  }
+  .chip-row button:hover { border-color: var(--void); }
+  .chip-row button[aria-pressed="true"] {
+    background: var(--void);
+    color: var(--paper);
+    border-color: var(--void);
+  }
+  .chip-row button[aria-pressed="true"]::after { content: ""; }
+  .tour-hint { color: var(--amber); justify-self: end; }
+  .optin {
+    justify-self: end;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--amber);
+    color: var(--void);
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 16px;
+    cursor: pointer;
+  }
+
+  .readouts { display: grid; gap: 10px; width: min(380px, 82vw); }
+  .bar { display: grid; gap: 4px; }
+  .bar .track {
+    display: block;
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--void) 12%, transparent);
+    overflow: hidden;
+  }
+  .bar .fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--amber);
+    border-radius: inherit;
+  }
+  .fill-explode { background: var(--void); }
+  .scrub { display: grid; gap: 6px; }
+  .scrub input { width: 100%; accent-color: var(--amber); }
+
+  .strip { padding: 18px clamp(16px, 4vw, 40px) 8px; background: var(--paper); }
+  .live-flag { margin: 10px 2px 0; }
+  .live-flag[data-live="1"] { color: var(--amber); }
+
+  .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    list-style: none;
+  }
+
+  @media (max-width: 900px) {
+    .hud-top { flex-direction: column; }
+    .chip-cols { justify-items: start; }
+    .chip-row { justify-content: flex-start; }
+    .band-name { font-size: max(20px, calc(38 * var(--u))); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* poster-first: canvas stays hidden until explicit opt-in flips live */
+    .island:not([data-state="live"]) .stage canvas { display: none; }
+    .island[data-state="reduced"] .optin { display: inline-flex !important; }
+    .tour-hint { display: none; }
+  }
+</style>
+
+<style is:global>
+  /* JS-created overlay nodes (island runtime) — labels >=34px @1080 design space */
+  [data-everest-island] .ev-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-display);
+    font-size: max(13px, calc(34 * var(--u)));
+    font-weight: 640;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    color: var(--void);
+    white-space: nowrap;
+    will-change: transform, opacity;
+    pointer-events: none;
+  }
+  [data-everest-island] .ev-label .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 28%, transparent);
+    flex: none;
+  }
+  [data-everest-island] .ev-label.side-l { flex-direction: row-reverse; }
+  [data-everest-island] .ev-line {
+    fill: none;
+    stroke: var(--hairline);
+    stroke-width: 1.4;
+  }
+  [data-everest-island] .ev-dot3d { fill: var(--amber); }
+</style>

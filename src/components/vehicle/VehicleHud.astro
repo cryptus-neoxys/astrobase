@@ -1,0 +1,142 @@
+---
+// VehicleHud.astro — SWARM-3 SSR mirror of the vehicle island HUD + scrub rail.
+//
+// The client island (src/client/teardown/vehicle.ts) binds EITHER this
+// server-rendered HUD (if a page drops it inside section[data-island="vehicle"])
+// OR its own runtime injection — both share the same data-veh-* hooks, so the
+// launcher page can promote real SSR chips later without touching the island
+// client. SPEC flags (data-veh-fins / data-veh-legs) belong on the hosting
+// section; defaults per Troop C: legs ON, grid fins OFF.
+//
+// Server render is static T=0 truth: banner + hard chips + phase dots + rail
+// ticks scanned from machines/vehicle/mission.ts (single source). The island
+// hydrates numbers via textContent only.
+import { T_END, bannerAt, windowSpan, type VehicleEvent } from "../../machines/vehicle/kin";
+
+const DOTS: Array<[string, number]> = [
+  ['LIFTOFF', 0], ['SEPARATION', 158], ['BOOSTBACK', 260], ['RE-ENTRY', 370], ['TOUCHDOWN', 495],
+];
+
+// event ticks — scanned from mission.ts (single source), SSR'd second-accurate
+const TICKS: Array<{ event: VehicleEvent; t0: number; pct: number }> = [];
+{
+  const seen = new Set<VehicleEvent>();
+  for (let t = 0; t < T_END; t += 0.5) {
+    const b = bannerAt(t);
+    if (seen.has(b.event)) continue;
+    seen.add(b.event);
+    TICKS.push({ event: b.event, t0: b.t0, pct: (b.t0 / T_END) * 100 });
+  }
+}
+
+const HARD_CHIPS: Array<[string, string, string]> = [
+  ['800', 'kN', 'SL THRUST'],
+  ['90', 'K', 'LOX INLET'],
+  ['111', 'K', 'FUEL INLET'],
+  ['4', 'm', 'STACK Ø'],
+  ['8', 't', 'PAYLOAD'],
+  ['3', 't', 'S1 DRY'],
+];
+const b0 = bannerAt(0);
+const w0 = windowSpan('LIFTOFF');
+---
+
+<div class="veh-hud" data-veh-hud>
+  <div class="veh-top">
+    <div class="veh-banner" role="status">
+      <p class="veh-banner-line">
+        <span class="veh-banner-event" data-veh-banner-event>{b0.headline}</span>
+        <span class="veh-banner-tag" data-veh-banner-tag>{b0.tag}</span>
+      </p>
+      <p class="veh-banner-flip" data-veh-banner-flip hidden></p>
+      <p class="veh-banner-note" data-veh-banner-note>{b0.note}</p>
+      <p class="veh-banner-window" data-veh-banner-window>{w0.event} · T {w0.t0} → {w0.t1}S</p>
+    </div>
+    <div class="veh-clock" data-veh-clock>T 0.0 S</div>
+  </div>
+  <div>
+    <div class="veh-chips" aria-label="Hard build sheet">
+      {HARD_CHIPS.map(([v, u, label]) => (
+        <span class="veh-chip"><b>{v}</b><i>{u}</i><em>{label}</em></span>
+      ))}
+      <p class="veh-chip-note">HARD SPEC [SRC] — ALL ELSE NOTIONAL</p>
+    </div>
+  </div>
+  <div class="veh-foot">
+    <span class="veh-hint" data-veh-hint>DRAG TO ORBIT · SCROLL TO FLY</span>
+    <button class="veh-btn" data-veh-tour>RUN MISSION · 25S</button>
+    <input class="veh-scrub" data-veh-scrub type="range"
+      min="0" max={T_END} step="0.5" value="0" aria-label="Scrub mission clock" />
+  </div>
+  <div class="veh-dots" data-veh-dots aria-label="Mission phase jumps">
+    {DOTS.map(([label, atT]) => (
+      <button class="veh-dot" title={label} aria-label={`Jump to ${label} (T ${atT}s)`}></button>
+    ))}
+  </div>
+</div>
+
+<div class="veh-rail" data-veh-rail aria-hidden="true">
+  <div class="veh-rail-rib"></div>
+  {TICKS.map((t) => (
+    <div class="veh-tick" style={`top:${t.pct}%;translate:0 -50%;`}>
+      <b>T+{t.t0}</b>{t.event}
+    </div>
+  ))}
+</div>
+
+<style>
+  .veh-hud { position:absolute; inset:0; pointer-events:none; display:grid;
+    grid-template-rows:auto 1fr auto; padding:12px 14px; z-index:3;
+    font-family:var(--font-mono, ui-monospace, monospace); }
+  .veh-hud button, .veh-hud input { pointer-events:auto; }
+  .veh-top { display:flex; justify-content:space-between; align-items:start; gap:12px; }
+  .veh-banner { max-width:min(46ch, 60%); display:grid; gap:3px; }
+  .veh-banner-line { display:flex; align-items:center; gap:8px; margin:0; }
+  .veh-banner-event { font-size:13px; letter-spacing:.16em; color:var(--paper);
+    text-transform:uppercase; font-weight:600; }
+  .veh-banner-tag { font-size:9px; letter-spacing:.12em; padding:2px 7px; border-radius:999px;
+    border:1px solid color-mix(in srgb, var(--paper) 40%, transparent);
+    color:var(--paper); opacity:.8; }
+  .veh-banner-flip { font-size:11px; color:var(--amber); letter-spacing:.1em; }
+  .veh-banner-note { font-size:11px; line-height:1.45;
+    color:color-mix(in srgb, var(--paper) 78%, transparent); margin:0; text-wrap:balance; }
+  .veh-banner-window { font-size:9px; color:var(--mute); letter-spacing:.12em; margin:0; }
+  .veh-clock { font-variant-numeric:tabular-nums; font-size:12px; letter-spacing:.1em;
+    color:var(--paper); background:color-mix(in srgb, #05070c 62%, transparent);
+    padding:6px 9px; border-radius:999px;
+    border:1px solid color-mix(in srgb, var(--paper) 18%, transparent); }
+  .veh-chips { align-self:end; display:flex; gap:6px; flex-wrap:wrap; max-width:70%; }
+  .veh-chip { pointer-events:none; display:flex; align-items:baseline; gap:3px;
+    background:color-mix(in srgb, #05070c 66%, transparent);
+    border:1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+    border-radius:8px; padding:5px 8px; }
+  .veh-chip b { color:var(--amber); font-size:12px; font-weight:700; }
+  .veh-chip i { color:color-mix(in srgb, var(--paper) 75%, transparent); font-size:10px; font-style:normal; }
+  .veh-chip em { color:var(--mute); font-size:8px; letter-spacing:.12em; font-style:normal; }
+  .veh-chip-note { pointer-events:none; font-size:8.5px; letter-spacing:.14em;
+    color:var(--mute); margin:6px 0 0; }
+  .veh-foot { display:flex; align-items:center; gap:10px; justify-content:flex-end; }
+  .veh-scrub { flex:0 1 320px; accent-color:var(--amber); cursor:ew-resize; height:18px; }
+  .veh-btn { font-family:inherit; font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--void); background:var(--amber); border:0; border-radius:999px;
+    padding:8px 12px; cursor:pointer; white-space:nowrap; }
+  .veh-btn[disabled] { opacity:.35; cursor:default; }
+  .veh-hint { font-size:9px; letter-spacing:.12em; color:var(--mute); text-transform:uppercase; }
+  .veh-dots { position:absolute; right:16px; bottom:52px; display:flex; flex-direction:column; gap:8px; z-index:3; }
+  .veh-dot { pointer-events:auto; width:9px; height:9px; border-radius:50%;
+    border:1px solid var(--mute); background:transparent; cursor:pointer; padding:0;
+    box-shadow:0 0 0 2px color-mix(in srgb, #05070c 55%, transparent); }
+  .veh-dot[aria-current="true"] { background:var(--amber); border-color:var(--amber); }
+  .veh-rail { position:relative; height:380vh; max-width:1440px; margin:0 auto; }
+  .veh-rail-rib { position:absolute; left:clamp(16px, 4vw, 40px); top:0; bottom:0; width:1px;
+    background:color-mix(in srgb, var(--void) 18%, transparent); }
+  .veh-tick { position:absolute; left:calc(clamp(16px, 4vw, 40px) + 8px);
+    font-family:var(--font-mono, ui-monospace, monospace); font-size:10px; letter-spacing:.14em;
+    color:var(--mute); text-transform:uppercase; white-space:nowrap; }
+  .veh-tick b { color:var(--amber); font-weight:600; margin-right:6px; }
+  @media (max-width: 760px) {
+    .veh-chips { display:none; }
+    .veh-dots { right:10px; }
+    .veh-scrub { flex-basis:190px; }
+  }
+</style>

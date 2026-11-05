@@ -1,12 +1,22 @@
 ---
-interface Gauge { label: string; value: string; unit?: string; confidence: "confirmed" | "derived" | "est."; hint?: string; }
+interface Gauge {
+  label: string;
+  value: string;
+  unit?: string;
+  confidence: "confirmed" | "derived" | "est.";
+  hint?: string;
+  /** Canonical telemetry id islands write to (e.g. thrustKN). */
+  id?: string;
+  /** Chapter id this gauge belongs to, for scroll-linked staging. */
+  chapter?: string;
+}
 interface Props { gauges: Gauge[]; island?: string; }
 const { gauges, island = "" } = Astro.props;
 ---
 
 <ul class="gauges" data-gauge-strip data-island-target={island || undefined}>
   {gauges.map((g) => (
-    <li data-confidence={g.confidence} title={g.hint ?? `${g.label} — ${g.confidence}`}>
+    <li data-confidence={g.confidence} data-gauge-id={g.id} data-chapter={g.chapter} title={g.hint ?? `${g.label} — ${g.confidence}`}>
       <span class="g-label">{g.label}</span>
       <span class="g-value">
         {/* SSR number; island JS hydrates via textContent only */}

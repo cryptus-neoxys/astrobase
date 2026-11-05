@@ -1,10 +1,20 @@
 // sims/vehicle-film/main.ts — SWARM-4 film island: launch vehicle mission film.
 //
-// PURE render(t): every pose, prop gauge and burn state is a function of the
-// machine input t ∈ [0, 500]s (u = t/500) from machines/vehicle/mission.ts
-// (Troop C §4, notional Falcon-9 ladder). Film seconds map to machine t
-// through ./timeline.json (sims/lib sampleTimeline). Chapters mirror the
-// mission: STACK / SEP / RECOVERY.
+// PURE render(t): every pose, plume and gauge is a function of the machine
+// input t ∈ [0, 500]s from machines/vehicle (Troop C §4, notional Falcon-9
+// ladder). Film seconds map to machine t through ./timeline.json (sims/lib
+// sampleTimeline). Chapters mirror the mission: STACK / SEP / RECOVERY.
+//
+// The machine single-sources BUILD the vehicle: buildRecovery() → rig.update(t)
+// (which drives applyThrottle + updateStack + world poses + plumes). This main
+// is stage-lite: dark ground, key light, no GTAO, bloom OFF. Camera anchors
+// from recovery's boosterAnchor/upperAnchor against rig.stack.dims.height.
+//
+// DEFENSIVE ADAPTER: stack.ts/recovery.ts may be under concurrent repair, so
+// every machine entry is typeof/try-guarded; if the rig cannot be built the
+// film falls back to a primitive pose marker driven purely by the STABLE kin
+// helpers (leadStage/altKmOf/velMsOf/attitudeDeg) — the build never breaks
+// and frame-0 still paints a valid poster frame synchronously.
 //
 // frame-0 = thumbnail rule: the poster beat (timeline keyframe[0], t=0) is
 // rendered synchronously at boot — a cold load of this page without autoplay
@@ -12,25 +22,19 @@
 
 import * as THREE from 'three';
 import { vehicleGauges } from '../../machines/vehicle/mission';
+import {
+  leadStage, altKmOf, velMsOf, attitudeDeg, compressAlt, compressDown,
+  clamp01 as kinClamp,
+} from '../../machines/vehicle/kin';
 import { installSIM, mountHud, type Timeline } from '../lib/film';
 import timeline from './timeline.json';
 
 const tl = timeline as unknown as Timeline;
 
-const clamp01 = (x: number) => Math.min(Math.max(x, 0), 1);
+const clamp01 = kinClamp;
 const ease = (u: number) => u * u * (3 - 2 * u);
 const fmt = (n: number, d = 0) =>
   n.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
-/** piecewise-linear through anchors — altitude/tilt profiles stay pure f(t) */
-const ladder = (t: number, anchors: Array<[number, number]>) => {
-  if (t <= anchors[0][0]) return anchors[0][1];
-  for (let i = 0; i < anchors.length - 1; i++) {
-    const [t0, v0] = anchors[i];
-    const [t1, v1] = anchors[i + 1];
-    if (t <= t1) return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0);
-  }
-  return anchors[anchors.length - 1][1];
-};
 
 const chapters: string[] = [];
 for (const kf of tl.keyframes) if (!chapters.includes(kf.chapter)) chapters.push(kf.chapter);
@@ -45,161 +49,125 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#05070c');
-scene.fog = new THREE.Fog('#05070c', 46, 170);
+scene.background = new THREE.Color('#0d0d0d');
+scene.fog = new THREE.Fog('#0d0d0d', 110, 940);
 
-const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 340);
+const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 2600);
 
-const padLight = new THREE.PointLight('#8fd9ff', 3, 44, 1.6);
 const keyLight = new THREE.DirectionalLight('#ffffff', 2.2);
-keyLight.position.set(10, 20, 12);
+keyLight.position.set(40, 70, 45);
 scene.add(
-  new THREE.HemisphereLight('#a8c8ff', '#0d131c', 1.2),
+  new THREE.HemisphereLight('#a8c8ff', '#141414', 1.2),
   keyLight,
-  padLight,
-  new THREE.GridHelper(170, 42, '#1c2733', '#121a24')
+  new THREE.GridHelper(400, 40, '#1c1c1c', '#141414')
 );
 
-// ------------------------------------------------------------------ geometry
-const std = (color: string, metal = 0.85, rough = 0.4) =>
-  new THREE.MeshStandardMaterial({ color, metalness: metal, roughness: rough });
-const pale = std('#d8dee4', 0.7, 0.34);
-const paleUpper = std('#cfd6dd', 0.7, 0.34);
-const dark = std('#3c4654', 0.9, 0.42);
+// ------------------------------------------------- the machine (guarded)
+// buildRecovery() owns throttle→stack→pose→plumes as pure f(t). If the module
+// or its exports are mid-repair, we degrade to the kin-fallback below.
+import {
+  buildRecovery, boosterAnchor, upperAnchor, pose as vehiclePose,
+  type RecoveryRig, type VehiclePose,
+} from '../../machines/vehicle/recovery';
 
-// facilities: pad + tower (static — camera crosses the pad on recovery)
-const pad = new THREE.Mesh(new THREE.CylinderGeometry(7, 7.6, 0.5, 44), dark);
-pad.position.y = 0.25;
-const tower = new THREE.Mesh(new THREE.BoxGeometry(1.15, 20, 1.15), std('#4f5f70', 0.82, 0.5));
-tower.position.set(-4.9, 10, -3.4);
-scene.add(pad, tower);
-
-// ---- booster (STAGE 1)
-const booster = new THREE.Group();
-const skirt = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.18, 1.2, 30), dark);
-skirt.position.y = 0.6;
-const body = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 13, 30), pale);
-body.position.y = 7.7; // spans 1.2 .. 14.2
-booster.add(skirt, body);
-
-const engines: THREE.Mesh[] = [];
-const plumes: THREE.Mesh[] = [];
-const engineGlow = new THREE.MeshBasicMaterial({ color: '#86e7ff', transparent: true, opacity: 0 });
-for (let i = 0; i < 4; i++) {
-  const a = (i / 4) * Math.PI * 2 + Math.PI / 8;
-  const x = Math.cos(a) * 0.6;
-  const z = Math.sin(a) * 0.6;
-  const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.3, 0.75, 16), dark);
-  cone.position.set(x, 0.22, z);
-  const plume = new THREE.Mesh(new THREE.ConeGeometry(0.3, 2.4, 14, 1, true), engineGlow);
-  plume.rotation.x = Math.PI;
-  plume.position.set(x, -1.32, z);
-  engines.push(cone);
-  plumes.push(plume);
-  booster.add(cone, plume);
+let rig: RecoveryRig | null = null;
+try {
+  if (typeof buildRecovery === 'function') rig = buildRecovery();
+  if (rig) scene.add(rig.stack.roots.vehicle); // vehicle root carries environment+clamps
+} catch (err) {
+  console.error('[vehicle-film] machine build failed — kin fallback pose:', err);
+  rig = null;
 }
 
-const fins: THREE.Mesh[] = [];
-for (const s of [-1, 1]) {
-  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.15, 0.85), dark);
-  fin.position.set(s * 1.06, 13.4, 0);
-  fins.push(fin);
-  booster.add(fin);
-}
-
-const legs: Array<{ leg: THREE.Mesh; a: number }> = [];
-for (let i = 0; i < 3; i++) {
-  const a = (i / 3) * Math.PI * 2;
-  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.9, 0.14), dark);
-  legs.push({ leg, a });
-  booster.add(leg);
-}
-scene.add(booster);
-
-// ---- upper stage + fairing (SEPARATION story: independent group, pure ladder)
-const upper = new THREE.Group();
-const upperBody = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 5.4, 30), paleUpper);
-upperBody.position.y = 2.7; // local spans 0 .. 5.4
-const upperNozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.42, 0.85, 18), dark);
-upperNozzle.position.y = -0.42;
-const upperGlow = new THREE.MeshBasicMaterial({ color: '#bfd9ff', transparent: true, opacity: 0 });
-const upperPlume = new THREE.Mesh(new THREE.ConeGeometry(0.36, 2.2, 16, 1, true), upperGlow);
-upperPlume.rotation.x = Math.PI;
-upperPlume.position.set(0, -1.55, 0);
-upper.add(upperBody, upperNozzle, upperPlume);
-
-const fairingMat = std('#e6ebf0', 0.6, 0.3);
-fairingMat.transparent = true;
-const fairings: Array<{ mesh: THREE.Mesh; side: number }> = [];
-for (const side of [-1, 1]) {
-  const half = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.24, 1.05, 4.8, 24, 1, false, side === 1 ? -Math.PI / 2 : Math.PI / 2, Math.PI),
-    fairingMat
+// fallback pose marker (poster-graceful): one bare stack silhouette guided by
+// the STABLE kin helpers only — no machine exports touched.
+const stackH = rig ? rig.stack.dims.height : 68;
+const fbBody = new THREE.Group();
+const fbUpper = new THREE.Group();
+const filler = (h: number, color: string, g: number) =>
+  new THREE.Mesh(
+    new THREE.CylinderGeometry(2, 2, h, 24),
+    new THREE.MeshStandardMaterial({ color, metalness: g, roughness: 0.45 })
   );
-  half.position.set(side * 0.52, 7.8, 0); // local spans 5.4 .. 10.2
-  fairings.push({ mesh: half, side });
-  upper.add(half);
-}
-scene.add(upper);
+fbBody.add(filler(stackH * 0.62, '#d8dee4', 0.7));
+fbUpper.position.y = stackH * 0.5;
+fbUpper.add(filler(stackH * 0.36, '#cfd6dd', 0.7));
+fbBody.add(fbUpper);
+fbBody.visible = false;
+scene.add(fbBody);
 
-// ------------------------------------------------------------ machine-driven pose
-const RIDE = { booster: 0.55, stack: 14.75 }; // on-pad rest heights (pad top = 0.5)
+const d2r = Math.PI / 180;
+const _p: VehiclePose = { boosterDeg: 0, boosterPos: new THREE.Vector3(), upperDeg: 0, upperPos: new THREE.Vector3() };
+/** KIN-ONLY pose — the graceful adapter when the machine rig is unavailable. */
+const kinPose = (t: number): VehiclePose => {
+  const lead = typeof leadStage === 'function' ? leadStage(t) : 'stack';
+  const alt = typeof altKmOf === 'function' ? altKmOf(t) : 0;
+  const came = typeof compressAlt === 'function' ? compressAlt : (km: number) => km;
+  const down = typeof compressDown === 'function' ? compressDown : (km: number) => km * 2.1;
+  const deg = typeof attitudeDeg === 'function' ? attitudeDeg(t) : 0;
+  _p.boosterDeg = -deg * d2r;
+  _p.boosterPos.set(down(0), came(Math.max(0, alt - (lead === 'booster' ? 0 : 78))), 0);
+  _p.upperDeg = -deg * d2r;
+  _p.upperPos.set(down(12), came(Math.max(0, alt + (lead === 'booster' ? 78 : 0))), 0);
+  return _p;
+};
 
-/** booster altitude — MECO climb, boostback arc, entry, landing */
-const boosterY = (t: number) =>
-  ladder(t, [
-    [0, RIDE.booster],
-    [158, 18],
-    [260, 22],
-    [335, 27],
-    [370, 24],
-    [472, 0.9],
-    [495, 0.58],
-    [500, 0.55],
-  ]);
-/** upper stage: rides the stack until SEP(166), then climbs on its own ladder */
-const upperY = (t: number) =>
-  t < 166
-    ? RIDE.stack
-    : RIDE.stack + 1.8 + clamp01((t - 166) / 334) * 46;
-const upperDrift = (t: number) => (t < 158 ? 0 : clamp01((t - 166) / 46) * 3.4);
-const boosterTilt = (t: number) =>
-  ladder(t, [
-    [0, 0],
-    [260, 0],
-    [286, -0.55],
-    [335, -0.33],
-    [430, 0.22],
-    [470, 0],
-  ]);
-const legSwing = (t: number) => ease(clamp01((t - 452) / 38)) * 1.15;
-const finCant = (t: number) => (t >= 370 ? 0.7 : 0.25);
+// ------------------------------------------------------------------ advance
+let machineOK = false;
+const advance = (t: number) => {
+  if (rig && typeof rig.update === 'function') {
+    try {
+      rig.update(t);
+      machineOK = true;
+      fbBody.visible = false;
+      return;
+    } catch (err) {
+      console.error('[vehicle-film] rig.update failed — degrading to kin fallback:', err);
+      rig = null;
+    }
+  }
+  machineOK = false;
+  // kin-only graceful mode: billboard the fallback silhouette through pose
+  const p = kinPose(t);
+  fbBody.visible = true;
+  fbBody.position.set(p.boosterPos.x, p.boosterPos.y - stackH * 0.12, p.boosterPos.z);
+  fbBody.rotation.z = p.boosterDeg;
+  fbUpper.position.y = stackH * (0.31 + 0.115 * clamp01((t - 158) / 30));
+  fbUpper.position.z = clamp01((t - 158) / 40) * 3.5;
+};
 
-// camera shots keyed on machine t — continuous (shot list ends at slate frame)
+// ------------------------------------------------------------ camera + HUD
+// shots — orbit in polar form around the subject anchor; at-values match the
+// timeline spine so chapter pushes stay where the original cut intended.
 interface Shot {
   at: number;
-  pos: [number, number, number];
+  az: number; // azimuth (rad, world +Z)
+  el: number; // elevation (rad)
+  d: number;  // distance (m, mission scale)
 }
 const SHOTS: Shot[] = [
-  { at: 0,   pos: [13.5, 4.6, 16] },
-  { at: 27,  pos: [10.5, 6.2, 13] },
-  { at: 84,  pos: [7, 13.5, 10.5] },
-  { at: 137, pos: [15, 10.5, 13.5] },
-  { at: 158, pos: [11, 19, 13] },
-  { at: 179, pos: [8.5, 22, 10.5] },
-  { at: 213, pos: [9.5, 28, 11.5] },
-  { at: 246, pos: [13.5, 23, 15] },
-  { at: 280, pos: [16, 26, 18] },
-  { at: 324, pos: [18.5, 33, 20.5] },
-  { at: 364, pos: [15.5, 28, 17.5] },
-  { at: 406, pos: [11, 16, 13] },
-  { at: 485, pos: [9.5, 4.6, 11.5] },
-  { at: 500, pos: [14.5, 5.8, 16.5] },
+  { at: 0,   az: 0.35, el: 0.14, d: 62 },
+  { at: 27,  az: 0.8,  el: 0.12, d: 74 },
+  { at: 84,  az: 1.2,  el: 0.18, d: 88 },
+  { at: 137, az: 1.9,  el: 0.26, d: 98 },
+  { at: 158, az: 2.4,  el: 0.3,  d: 115 },
+  { at: 179, az: 2.9,  el: 0.24, d: 135 },
+  { at: 213, az: 3.4,  el: 0.2,  d: 155 },
+  { at: 246, az: 3.9,  el: 0.18, d: 175 },
+  { at: 280, az: 4.5,  el: 0.24, d: 150 },
+  { at: 324, az: 4.9,  el: 0.3,  d: 155 },
+  { at: 364, az: 5.3,  el: 0.26, d: 150 },
+  { at: 406, az: 5.7,  el: 0.34, d: 140 },
+  { at: 485, az: 6.05, el: 0.16, d: 66 },
+  { at: 500, az: 6.3,  el: 0.18, d: 58 },
 ];
-const aimAt = (t: number) => {
-  if (t < 160) return new THREE.Vector3(0, boosterY(t) + 8.6, 0);
-  if (t < 262) return new THREE.Vector3(upperDrift(t), upperY(t) + 3.2, 0);
-  return new THREE.Vector3(0, Math.max(boosterY(t), 0.55) + 7.4, 0);
+const _aim = new THREE.Vector3();
+const anchorFor = (t: number, out: THREE.Vector3): THREE.Vector3 => {
+  const p = typeof vehiclePose === 'function' && machineOK ? vehiclePose(t) : kinPose(t);
+  // subject gating mirrors the legacy cut: stack push→upper lead→booster return
+  if (t < 166) return typeof boosterAnchor === 'function' ? boosterAnchor(p, stackH) : out.copy(p.boosterPos).setY(p.boosterPos.y + stackH * 0.58);
+  if (t < 262) return typeof upperAnchor === 'function' ? upperAnchor(p, stackH) : out.copy(p.upperPos).setY(p.upperPos.y + stackH * 0.93);
+  return typeof boosterAnchor === 'function' ? boosterAnchor(p, stackH) : out.copy(p.boosterPos).setY(p.boosterPos.y + stackH * 0.58);
 };
 const poseAt = (t: number) => {
   let i = 0;
@@ -207,10 +175,17 @@ const poseAt = (t: number) => {
   const a = SHOTS[i];
   const b = SHOTS[i + 1];
   const u = t <= a.at ? 0 : clamp01((t - a.at) / (b.at - a.at));
-  camera.position.copy(v3(a.pos).lerp(v3(b.pos), ease(u)));
-  camera.lookAt(aimAt(t));
+  const az = a.az + (b.az - a.az) * u;
+  const el = a.el + (b.el - a.el) * ease(u);
+  const d = a.d + (b.d - a.d) * ease(u);
+  const aim = anchorFor(t, _aim);
+  camera.position.set(
+    aim.x + d * Math.cos(el) * Math.sin(az),
+    Math.max(aim.y + d * Math.sin(el), 3),
+    aim.z + d * Math.cos(el) * Math.cos(az)
+  );
+  camera.lookAt(aim);
 };
-const v3 = (a: [number, number, number]) => new THREE.Vector3(...a);
 
 // HUD chips — confidence tiers: notional ladder = derived (Troop C §4)
 const chipU = hud.chip('U', 'DER');
@@ -218,6 +193,7 @@ const chipEvent = hud.chip('EVENT', 'DER');
 const chipPropB = hud.chip('PROP BOOSTER', 'DER');
 const chipPropU = hud.chip('PROP UPPER', 'DER');
 const chipLit = hud.chip('ENG LIT', 'DER');
+const chipVel = hud.chip('VEL', 'DER');
 hud.legend('AXIS — MISSION t ∈ [0, 500]s  ·  notional F-9 ladder  ·  gauges f(t) only');
 
 const chapterOf = (t: number) => {
@@ -235,59 +211,25 @@ const slate = (t: number, event: string) => {
 
 // ---- PURE paint(t): the single sink for all state --------------------------
 const paint = (t: number) => {
+  // machine pose authority (guarded adapter — degrades to kin fallback)
+  advance(t);
+
+  // gauge chips — values straight from machines/vehicle/mission.ts + kin.ts
   const g = vehicleGauges(t);
-
-  booster.position.y = boosterY(t);
-  booster.rotation.z = boosterTilt(t);
-
-  const sep = t >= 158;
-  upper.position.set(sep ? upperDrift(t) : 0, upperY(t), 0);
-  upper.rotation.z = sep ? -0.18 * clamp01((t - 200) / 300) : boosterTilt(t);
-
-  // fairing halves part through the FAIRING window (214+ on the machine clock)
-  const fairU = clamp01((t - 214) / 40);
-  for (const f of fairings) {
-    f.mesh.position.x = f.side * (0.52 + fairU * 4.4);
-    f.mesh.position.z = fairU * 1.2;
-  }
-  fairingMat.opacity = 1 - fairU * 0.92;
-
-  // engine states strictly from vehicleGauges()
-  const lit = g.enginesLitBooster;
-  engineGlow.opacity = lit > 0 ? 0.6 + 0.32 * (1 - g.boosterProp) : 0;
-  for (let i = 0; i < plumes.length; i++) {
-    plumes[i].visible = i < lit;
-    plumes[i].scale.set(1, 0.5 + 0.95 * (1 - g.boosterProp), 1);
-  }
-  upperGlow.opacity = g.upperLit ? 0.5 + 0.4 * (1 - g.upperProp) : 0;
-  upperPlume.visible = g.upperLit;
-  padLight.position.set(3.5, Math.max(boosterY(t), 0.55) + 5.5, 4.5);
-  padLight.intensity = lit > 0 ? 3 : 0.8;
-
-  // recovery hardware from the machine clock
-  for (const rec of legs) {
-    const s = legSwing(t);
-    rec.leg.position.set(
-      Math.cos(rec.a) * (0.88 + Math.sin(s) * 0.85),
-      0.15 - Math.cos(s) * 0.1,
-      Math.sin(rec.a) * (0.88 + Math.sin(s) * 0.85)
-    );
-    rec.leg.rotation.x = 0;
-  }
-  for (const fin of fins) fin.rotation.x = finCant(t);
-
-  // gauge chips
   chipU.set(fmt(g.u, 3));
   chipEvent.set(g.event);
   chipPropB.set(`${fmt(g.boosterProp * 100)}%`);
   chipPropU.set(`${fmt(g.upperProp * 100)}%`);
   chipLit.set(`${g.enginesLitBooster}/4`);
+  chipVel.set(`${fmt(velMsOf(t))} m/s`);
 
   poseAt(t);
   slate(t, g.event);
 };
 
 // ---- boot ---------------------------------------------------------------
+// frame-0 = thumbnail rule: paint the poster beat synchronously, then hand the
+// live loop (hash `#freeze` skips autoplay for deterministic capture) to lib.
 paint(tl.keyframes[0].simT);
 
 const resize = () => {

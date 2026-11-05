@@ -6,11 +6,17 @@
 // no randomness, no fetch. Chapters mirror the teardown:
 // POWERHEAD / PREBURNERS / CHAMBER / NOZZLE.
 //
+// The machine single-source (machines/everest/engine.ts) BUILDS the rig:
+// buildEverest(scene) → updateEverest(rig, t). This main is stage-lite:
+// dark ground, key light, no GTAO, bloom OFF. Camera framing derives from
+// everestBounds(rig, t) — the proxy geometry of early drafts is gone.
+//
 // frame-0 = thumbnail rule: the poster beat (timeline keyframe[0], t=0) is
 // rendered synchronously at boot — a cold load of this page without autoplay
 // IS the thumbnail.
 
 import * as THREE from 'three';
+import { buildEverest, updateEverest, everestBounds, type EverestRig } from '../../machines/everest/engine';
 import { bandOf, explodeOf, gauges } from '../../machines/everest/kin';
 import { installSIM, mountHud, type Timeline } from '../lib/film';
 import timeline from './timeline.json';
@@ -35,123 +41,101 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#05070c');
-scene.fog = new THREE.Fog('#05070c', 24, 72);
+scene.background = new THREE.Color('#0d0d0d');
 
 const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 240);
 
-const plumeLight = new THREE.PointLight('#66e0ff', 0, 28, 1.7);
-plumeLight.position.set(0, 1.0, 0);
-
 const keyLight = new THREE.DirectionalLight('#ffffff', 2.1);
 keyLight.position.set(7, 12, 9);
-const rimLight = new THREE.DirectionalLight('#3b6dd8', 1.4);
+const rimLight = new THREE.DirectionalLight('#3b6dd8', 1.2);
 rimLight.position.set(-9, 6, -7);
-
 scene.add(
-  new THREE.HemisphereLight('#a8c8ff', '#101821', 1.15),
+  new THREE.HemisphereLight('#a8c8ff', '#141414', 1.05),
   keyLight,
   rimLight,
-  plumeLight,
-  new THREE.GridHelper(96, 48, '#1c2733', '#141c26')
+  new THREE.GridHelper(96, 48, '#1c1c1c', '#151515')
 );
 
-// ------------------------------------------------------------------ geometry
-const std = (color: string, metal = 0.9, rough = 0.35) =>
-  new THREE.MeshStandardMaterial({ color, metalness: metal, roughness: rough });
-const ringMat = std('#4f5f70', 0.9, 0.45);
-
-// exploded rig: spread vector applies through kin.explodeOf() with per-part stagger
-interface Part {
-  obj: THREE.Object3D;
-  rest: [number, number, number];
-  spread: [number, number, number];
-  stag: number;
+// ------------------------------------------------------------------- the rig
+// Machine single-source — the ONLY machine built here (guarded defensively in
+// case a concurrent repair is mid-flight; a failed build falls back to a bare
+// stage and the harness still paints a valid poster frame).
+let rig: EverestRig | null = null;
+try {
+  if (typeof buildEverest === 'function') rig = buildEverest(scene);
+} catch (err) {
+  console.error('[everest-film] machine build failed — poster fallback:', err);
+  rig = null;
 }
-const parts: Part[] = [];
-const part = (
-  obj: THREE.Object3D,
-  rest: [number, number, number],
-  spread: [number, number, number],
-  stag = 0
-) => {
-  obj.position.set(...rest);
-  parts.push({ obj, rest, spread, stag });
-  scene.add(obj);
-  return obj;
-};
-
-// static gantry (PARK landmark — keeps the poster legible)
-{
-  const gantry = new THREE.Group();
-  for (const [x, z] of [
-    [-4.6, -3.4],
-    [-6.4, 2.6],
-  ] as const) {
-    const tower = new THREE.Mesh(new THREE.BoxGeometry(0.42, 7.2, 0.42), ringMat);
-    tower.position.set(x, 3.6, z);
-    gantry.add(tower);
-  }
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.25, 0.25), ringMat);
-  beam.position.set(-5.5, 5.6, -0.4);
-  gantry.add(beam);
-  scene.add(gantry);
+if (!rig) {
+  // graceful poster frame: a stand-in spigot keeps the thumbnail legible
+  const gone = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.9, 1.1, 3.2, 20),
+    new THREE.MeshStandardMaterial({ color: '#5a6068', metalness: 0.85, roughness: 0.4 })
+  );
+  gone.position.y = 1.6;
+  scene.add(gone);
 }
 
-// engine stack — one part per teardown component
-part(new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.5, 0.35, 40), ringMat), [0, 0.18, 0], [0, 0, 0]);
-part(new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.75, 1.9), std('#8fa1b1')), [0, 0.85, 0], [1.3, -0.15, 1.6], 0.1);
-const pumpOx = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.72, 22), std('#6fe0d8', 0.8));
-pumpOx.rotation.z = Math.PI / 2;
-part(pumpOx, [-1.35, 1.45, 0], [-2.1, 1.75, 0.5], 0.16);
-const pumpFuel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.6, 22), std('#ffb27a', 0.8));
-pumpFuel.rotation.z = Math.PI / 2;
-part(pumpFuel, [1.45, 1.62, 0], [2.35, 2.4, -0.6], 0.13);
-part(new THREE.Mesh(new THREE.SphereGeometry(0.62, 26, 18), std('#57c9c0', 0.78)), [-0.7, 2.35, 0.28], [-1.9, 3.4, 0.9], 0.2);
-part(new THREE.Mesh(new THREE.SphereGeometry(0.56, 26, 18), std('#e0a86f', 0.78)), [0.78, 2.5, -0.2], [1.6, 3.9, -1.1], 0.23);
-part(new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.06, 1.5, 30), std('#aebbc6')), [0, 3.35, 0], [0, 5.2, 0], 0.26);
-const injectorRing = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.09, 12, 40), ringMat);
-injectorRing.rotation.x = Math.PI / 2;
-part(injectorRing, [0, 4.16, 0], [0, 6.7, 0], 0.3);
-const nozzleMat = std('#9fb2bf', 0.86, 0.42);
-nozzleMat.side = THREE.DoubleSide;
-part(new THREE.Mesh(new THREE.CylinderGeometry(1.32, 0.5, 3.4, 36, 1, true), nozzleMat), [0, 1.15, 0], [0, 1.5, -0.4], 0.33);
-
+// exhaust plume (visual craft only — length/opacity pure f(t), EMISSIVE lite)
 const plumeMat = new THREE.MeshBasicMaterial({ color: '#9be8ff', transparent: true, opacity: 0, side: THREE.DoubleSide });
-const plume = new THREE.Mesh(new THREE.ConeGeometry(0.62, 4.4, 26, 1, true), plumeMat);
+const plume = new THREE.Mesh(new THREE.ConeGeometry(0.55, 3.6, 24, 1, true), plumeMat);
 plume.rotation.x = Math.PI;
-plume.position.set(0, -1.05, 0);
 scene.add(plume);
+const plumeLight = new THREE.PointLight('#66e0ff', 0, 22, 1.7);
 
 // ------------------------------------------------------------- camera + HUD
-// shot list keyed on machine t — continuous pose, no hard cuts (shot 0 = poster)
+// shots keyed on machine t — orbit in polar form around the *bounds center*,
+// so the rig scale changes with explodeOf(t) and the camera re-frames itself.
 interface Shot {
   at: number;
-  pos: [number, number, number];
-  aim: [number, number, number];
-  end?: [number, number, number];
+  az: number; // azimuth (rad, world +Z)
+  el: number; // elevation (rad)
+  d: number;  // distance as a multiple of bounds radius
 }
 const SHOTS: Shot[] = [
-  { at: 0.0,  pos: [6.2, 2.4, 7.2],   aim: [0, 1.6, 0] },
-  { at: 0.10, pos: [7.4, 3.3, 8.6],   aim: [0, 2.4, 0], end: [5.2, 2.8, 6.0] },
-  { at: 0.25, pos: [3.9, 3.5, 4.3],   aim: [0.6, 2.7, 0] },
-  { at: 0.35, pos: [3.2, 3.9, 2.6],   aim: [-1.0, 3.0, 0.4] },
-  { at: 0.43, pos: [4.4, 2.6, 4.8],   aim: [0.3, 2.2, 0] },
-  { at: 0.50, pos: [7.6, 3.0, 9.0],   aim: [0, 2.8, 0] },
-  { at: 0.66, pos: [8.8, 3.5, 10.3],  aim: [0, 3.2, 0] },
-  { at: 1.0,  pos: [9.4, 3.1, 11.2],  aim: [0, 2.4, 0] },
-  { at: 1.1,  pos: [10.8, 2.7, 12.6], aim: [0, 3.6, 0] },
+  { at: 0.0,  az: 0.75, el: 0.30, d: 2.7 },
+  { at: 0.10, az: 1.05, el: 0.34, d: 3.0 },
+  { at: 0.25, az: 1.55, el: 0.38, d: 2.6 },
+  { at: 0.35, az: 2.0,  el: 0.30, d: 2.4 },
+  { at: 0.43, az: 2.4,  el: 0.16, d: 2.6 },
+  { at: 0.50, az: 2.9,  el: 0.24, d: 3.0 },
+  { at: 0.66, az: 3.6,  el: 0.22, d: 3.2 },
+  { at: 1.0,  az: 4.4,  el: 0.18, d: 3.4 },
+  { at: 1.1,  az: 5.1,  el: 0.26, d: 3.0 },
 ];
-const v3 = (a: [number, number, number]) => new THREE.Vector3(...a);
+const _box = new THREE.Box3();
+const _c = new THREE.Vector3();
+const _s = new THREE.Vector3();
 const poseAt = (t: number) => {
   let i = 0;
   while (i < SHOTS.length - 2 && SHOTS[i + 1].at <= t) i++;
   const a = SHOTS[i];
   const b = SHOTS[i + 1];
   const u = t <= a.at ? 0 : clamp01((t - a.at) / (b.at - a.at));
-  const from = a.end ? v3(a.pos).lerp(v3(a.end), u) : v3(a.pos);
-  camera.position.copy(from.lerp(v3(b.pos), ease(u)));
-  camera.lookAt(v3(b.aim));
+  const az = a.az + (b.az - a.az) * u;
+  const el = a.el + (b.el - a.el) * ease(u);
+  const d = a.d + (b.d - a.d) * ease(u);
+  let r = 4;
+  if (rig) {
+    everestBounds(rig, t, _box);
+    _box.getCenter(_c);
+    _box.getSize(_s);
+    r = Math.max(_s.length() * 0.5, 0.4);
+  } else {
+    _c.set(0, 1.6, 0);
+  }
+  camera.position.set(
+    _c.x + r * d * Math.cos(el) * Math.sin(az),
+    _c.y + r * d * Math.sin(el),
+    _c.z + r * d * Math.cos(el) * Math.cos(az)
+  );
+  camera.lookAt(_c);
+  if (rig) {
+    // plume hangs off the chamber exit — bounds-bottom points the way
+    plume.position.set(_c.x, _box.min.y - 1.55, _c.z);
+    plumeLight.position.set(_c.x, _box.min.y + 0.4, _c.z);
+  }
 };
 
 const chapterOf = (t: number) => {
@@ -178,24 +162,16 @@ hud.legend('AXIS — THROTTLE t ∈ [0, 1.10]  ·  every value is f(t) only');
 
 // ---- PURE paint(simT): the single sink for all state -----------------------
 const paint = (simT: number) => {
-  // exploded rig
-  const e = explodeOf(simT);
-  for (const p of parts) {
-    const k = p.spread.every((v) => v === 0) ? 0 : ease(clamp01((e - p.stag * 0.35) / (1 - p.stag * 0.35)));
-    p.obj.position.set(
-      p.rest[0] + p.spread[0] * k,
-      p.rest[1] + p.spread[1] * k,
-      p.rest[2] + p.spread[2] * k
-    );
-  }
+  // the machine advances itself — single pose authority, f(t)
+  if (rig) updateEverest(rig, simT);
 
-  // thermal light craft (all f(t))
+  // plume + light craft (all f(t))
   const burn = clamp01((simT - 0.5) / 0.5); // CHAMBER ignition → BURN
   const over = clamp01((simT - 1.0) / 0.1); // NOZZLE overdrive fraction
   plumeMat.opacity = burn * (0.4 + 0.55 * over);
   plume.scale.set(1 + over * 0.5, 0.5 + burn * 0.85 + over * 0.8, 1 + over * 0.5);
   plumeMat.color.setHSL(0.54, 0.85, 0.55 + 0.28 * over);
-  plumeLight.intensity = (24 + 26 * over) * burn;
+  plumeLight.intensity = (18 + 20 * over) * burn;
 
   // gauge chips — values straight from machines/everest/kin.ts
   const g = gauges(simT);
@@ -203,7 +179,7 @@ const paint = (simT: number) => {
   chipPc.set(`${fmt(g.pcMPa, 1)} MPa`);
   chipPump.set(`${fmt(g.pumpPowerMW, 1)} MW`);
   chipRpm.set(`${fmt(g.oxRPM)} rpm`);
-  chipExplode.set(`${fmt(e * 100)}%`);
+  chipExplode.set(`${fmt(explodeOf(simT) * 100)}%`);
   chipBand.set(bandOf(simT));
 
   poseAt(simT);

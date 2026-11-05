@@ -33,10 +33,10 @@ const chapters = [
   <GaugeStrip
     island="vehicle"
     gauges={[
-      { label: "Engine layout", value: "4+1", unit: "Everest", confidence: "confirmed", hint: "Four boost plus one center sustainer." },
-      { label: "Lift, expendable", value: "8", unit: "t", confidence: "confirmed", hint: "Rated payload, expendable mode." },
-      { label: "Lift, reusable", value: "3", unit: "t", confidence: "confirmed", hint: "Rated payload with booster recovery." },
-      { label: "Airframe dia.", value: "4", unit: "m", confidence: "confirmed", hint: "Stainless-steel airframe diameter." },
+      { label: "Engine layout", value: "4+1", unit: "Everest", confidence: "confirmed", id: "engines", chapter: "lv-liftoff", hint: "Four boost plus one center sustainer." },
+      { label: "Lift, expendable", value: "8", unit: "t", confidence: "confirmed", id: "velocity", chapter: "lv-maxq", hint: "Rated payload, expendable mode." },
+      { label: "Lift, reusable", value: "3", unit: "t", confidence: "confirmed", id: "throttle", chapter: "lv-meco", hint: "Rated payload with booster recovery." },
+      { label: "Airframe dia.", value: "4", unit: "m", confidence: "confirmed", id: "prop", chapter: "lv-orbit", hint: "Stainless-steel airframe diameter." },
     ]}
   />
 
@@ -60,6 +60,50 @@ const chapters = [
       <p>Gauges render server-side with rated values. The vehicle island steps the mission and writes new numbers into <code>data-gauge-value</code> spans. Chrome never runs animation libraries.</p>
     </div>
   </section>
+
+  {/* Island boot: vehicle island self-boots on [data-canvas="vehicle"]. */}
+  <script>
+    import "../client/teardown/vehicle";
+  </script>
+
+  {/* ChapterNav active state + smooth in-page scroll (vanilla, no libraries). */}
+  <script>
+    function initChapterNavTeardown() {
+      const links = Array.from(
+        document.querySelectorAll(".chapter-nav a[data-chapter-link]")
+      );
+      if (!links.length) return;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const byId = new Map();
+      for (const link of links) {
+        const id = link.getAttribute("data-chapter-link") || "";
+        const section = document.getElementById(id);
+        if (section) byId.set(section, link);
+        link.addEventListener("click", (event) => {
+          if (!section || event.metaKey || event.ctrlKey || event.shiftKey) return;
+          event.preventDefault();
+          section.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+          history.replaceState(null, "", `#${id}`);
+        });
+      }
+
+      const setActive = (active) => {
+        for (const link of links) link.removeAttribute("aria-current");
+        if (active) active.setAttribute("aria-current", "true");
+      };
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) setActive(byId.get(entry.target) || null);
+          }
+        },
+        { rootMargin: "-40% 0px -50% 0px" }
+      );
+      for (const section of byId.keys()) observer.observe(section);
+    }
+    initChapterNavTeardown();
+  </script>
 
   <hr class="tick-rule" aria-hidden="true" />
 
