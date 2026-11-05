@@ -5,7 +5,6 @@ interface Props {
   path?: string;
   ogImage?: string;
 }
-import "../styles/tokens.css";
 
 const {
   title,
@@ -14,7 +13,7 @@ const {
   ogImage = "/posters/hero-pale.jpg",
 } = Astro.props;
 
-const site = "https://astrobase-teardown.local";
+const site = "https://astrobase-showcase.local";
 const canonical = new URL(path, site).toString();
 ---
 
@@ -28,7 +27,7 @@ const canonical = new URL(path, site).toString();
     <link rel="canonical" href={canonical} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Astrobase Teardown — Tribute" />
+    <meta property="og:site_name" content="Astrobase Showcase — Tribute Prototype" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -39,16 +38,15 @@ const canonical = new URL(path, site).toString();
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <meta name="theme-color" content="#f8faff" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23f8faff'/><circle cx='8' cy='8' r='3' fill='%230d0d0d'/><circle cx='8' cy='8' r='5.5' fill='none' stroke='%23ffb829' stroke-width='1.5'/></svg>" />
+    <meta name="theme-color" content="#0d0d0d" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230d0d0d'/><circle cx='8' cy='8' r='3' fill='%23f8faff'/><circle cx='8' cy='8' r='5.5' fill='none' stroke='%23ffb829' stroke-width='1.5'/></svg>" />
 
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Astrobase Teardown — Independent Tribute",
+      "@type": "WebSite",
+      "name": "Astrobase Showcase — Independent Tribute Prototype",
       "url": site,
-      "description": "Static tribute prototype studying staged ascent engineering. Original code, copy, and CG. Not affiliated with Astrobase.",
-      "sameAs:": [],
+      "description": "Product showcase of the Everest engine and reusable launcher. Original code, copy, and CG. Not affiliated with Astrobase.",
     })} />
   </head>
 
@@ -58,9 +56,9 @@ const canonical = new URL(path, site).toString();
     <header id="site-header" class="site-header">
       <div class="bar">
         <div class="zone zone-brand">
-          <a class="brand" href="/" aria-label="Astrobase teardown tribute — home">
+          <a class="brand" href="/" aria-label="Astrobase showcase — home">
             <span class="brand-mark" aria-hidden="true"></span>
-            <span class="brand-word">ASTROBASE <em>TEARDOWN</em></span>
+            <span class="brand-word">ASTROBASE <em>SHOWCASE</em></span>
           </a>
         </div>
 
@@ -71,7 +69,7 @@ const canonical = new URL(path, site).toString();
         </nav>
 
         <div class="zone zone-cta">
-          <span class="micro" aria-hidden="true">TRIBUTE · STATIC</span>
+          <span class="micro" aria-hidden="true">SHOWCASE · DARK · 001</span>
           <a class="cta" href="/everest">View engine</a>
           <details class="mobile-nav">
             <summary aria-label="Open menu">Menu</summary>
@@ -91,37 +89,39 @@ const canonical = new URL(path, site).toString();
     </main>
 
     <footer class="site-footer">
-      <div class="footer-canvas-slot" data-canvas-slot="footer" aria-hidden="true">
-        <!-- Sticky-canvas islands may dock a muted loop here. Static baseline renders nothing. -->
+      <div class="descent-cue" aria-hidden="true">
+        <span class="micro">DESCEND — FIELD SITES</span>
+        <span class="descent-line"></span>
+        <span class="descent-plus">+</span>
       </div>
 
       <div class="footer-grid">
         <div>
-          <p class="micro">ASTROBASE TEARDOWN — TRIBUTE</p>
-          <p class="disclaimer">
-            Independent tribute prototype. Original code, copy, and CG geometry.
-            Not affiliated with, endorsed by, or connected to Astrobase.
-            No source assets reused.
+          <p class="micro">ASTROBASE SHOWCASE</p>
+          <p class="lede-sm">
+            Everest methalox propulsion and a reusable stainless launcher,
+            presented as a product showcase with measured numbers.
           </p>
+          <p class="tribute-line">Independent tribute prototype — not affiliated with Astrobase</p>
         </div>
-        <nav aria-label="Socials">
-          <p class="micro">SIGNALS</p>
+        <nav aria-label="Showcase">
+          <p class="micro">SHOWCASE</p>
           <ul>
-            <li><a href="https://x.com" rel="noopener">X</a></li>
-            <li><a href="https://youtube.com" rel="noopener">YouTube</a></li>
-            <li><a href="https://linkedin.com" rel="noopener">LinkedIn</a></li>
+            <li><a href="/everest">Everest engine</a></li>
+            <li><a href="/launcher">Launcher</a></li>
+            <li><a href="/company">Company</a></li>
           </ul>
         </nav>
         <div>
           <p class="micro">FIELD SITES</p>
           <ul class="locations">
-            <li>Studio — Bengaluru</li>
-            <li>Range — Sriharikota</li>
-            <li>Test — Kochi Coast</li>
+            <li><a href="/company#sites">Bengaluru Works — 46,000 sq ft</a></li>
+            <li><a href="/company#sites">Anantapur Test — 21-acre</a></li>
+            <li><a href="/company#timeline">Launch Pad — 2027 target</a></li>
           </ul>
         </div>
       </div>
-      <p class="micro footer-base">STATIC BUILD · NO TRACKING · REDUCED-MOTION SAFE</p>
+      <p class="micro footer-base">STATIC BUILD · NO TRACKING · REDUCED-MOTION SAFE · DARK GROUND #0D0D0D</p>
     </footer>
 
     <script is:inline>
@@ -132,7 +132,6 @@ const canonical = new URL(path, site).toString();
         const onScroll = () => {
           const y = window.scrollY || 0;
           header.classList.toggle("is-scrolled", y > 8);
-          // Hide on scroll down past hero, reveal on scroll up. Progressive enhancement only.
           if (y > 480 && y > last + 4) header.classList.add("is-hidden");
           else if (y < last - 4 || y < 480) header.classList.remove("is-hidden");
           last = y;
@@ -149,13 +148,23 @@ const canonical = new URL(path, site).toString();
       html { scroll-behavior: smooth; }
       body {
         margin: 0;
-        background: var(--paper);
-        color: var(--void);
+        background: var(--ground);
+        color: var(--ink);
         font-family: var(--font-display);
         -webkit-font-smoothing: antialiased;
         text-rendering: optimizeLegibility;
       }
-      ::selection { background: var(--amber); color: var(--void); }
+      ::selection { background: var(--amber); color: var(--ground); }
+
+      /* Display headings: uppercase, bold, tight */
+      h1, h2, h3 {
+        text-transform: uppercase;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 0.98;
+        color: var(--ink);
+        text-wrap: balance;
+      }
 
       .micro {
         font-family: var(--font-mono);
@@ -165,14 +174,90 @@ const canonical = new URL(path, site).toString();
         color: var(--mute);
         margin: 0;
       }
+      .micro.on-dark { color: var(--mute); }
+      .key-numeral { color: var(--amber); }
+
+      /* Number badges: every spec number wears one */
+      .nb {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        border: 1px solid var(--hairline);
+        border-radius: 999px;
+        padding: 1px 7px;
+        margin-left: 6px;
+        vertical-align: 1px;
+        color: var(--ink-dim);
+        white-space: nowrap;
+      }
+      .nb[data-c="confirmed"] { border-color: var(--amber); color: var(--amber); }
+      .nb[data-c="derived"] { border-style: solid; color: var(--ink-dim); }
+      .nb[data-c="est"] { border-style: dashed; color: var(--mute); }
+
+      /* Hairline rules with amber '+' ticks between sections */
+      .tick-rule {
+        position: relative;
+        border: 0;
+        border-top: 1px solid var(--hairline);
+        margin: 0 auto;
+        max-width: 1440px;
+        width: calc(100% - clamp(32px, 8vw, 80px));
+      }
+      .tick-rule::before,
+      .tick-rule::after {
+        content: "+";
+        position: absolute;
+        top: -11px;
+        font-family: var(--font-mono);
+        font-size: 15px;
+        line-height: 1;
+        color: var(--amber);
+        background: var(--ground);
+        padding: 0 6px;
+      }
+      .tick-rule::before { left: 8px; }
+      .tick-rule::after { right: 8px; }
+
+      /* Blueprint-grid texture for technology sections */
+      .blueprint {
+        background-image:
+          linear-gradient(var(--blueprint-line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--blueprint-line) 1px, transparent 1px),
+          linear-gradient(var(--blueprint-line-strong) 1px, transparent 1px),
+          linear-gradient(90deg, var(--blueprint-line-strong) 1px, transparent 1px);
+        background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+      }
+
+      /* Tall scroll set-pieces */
+      .setpiece { min-height: 88vh; display: flex; flex-direction: column; justify-content: end; }
+
+      /* Scroll cue */
+      .scroll-cue {
+        display: inline-flex; align-items: center; gap: 12px;
+        font-family: var(--font-mono); font-size: 11px;
+        letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute);
+      }
+      .scroll-cue .cue-line {
+        display: inline-block; width: 1px; height: 44px;
+        background: linear-gradient(var(--amber), transparent);
+        animation: cue-drop 2.2s var(--ease-in) infinite;
+      }
+      @keyframes cue-drop {
+        0% { transform: scaleY(0); transform-origin: top; }
+        45% { transform: scaleY(1); transform-origin: top; }
+        55% { transform: scaleY(1); transform-origin: bottom; }
+        100% { transform: scaleY(0); transform-origin: bottom; }
+      }
 
       .skip-link {
         position: fixed;
         top: calc(8 * var(--u));
         left: calc(8 * var(--u));
         z-index: 100;
-        background: var(--void);
-        color: var(--paper);
+        background: var(--ink);
+        color: var(--ground);
         font-family: var(--font-mono);
         font-size: 12px;
         letter-spacing: 0.1em;
@@ -184,19 +269,19 @@ const canonical = new URL(path, site).toString();
       }
       .skip-link:focus-visible { transform: none; outline: 2px solid var(--amber); }
 
-      /* —- header: 3-zone —- */
+      /* —- header: 3-zone, dark glass —- */
       .site-header {
         position: fixed;
         inset: 0 0 auto 0;
         z-index: 50;
         transition: transform 420ms var(--ease-in), background 300ms var(--ease-in);
-        background: color-mix(in srgb, var(--paper) 82%, transparent);
+        background: color-mix(in srgb, var(--ground) 82%, transparent);
       }
       .site-header.is-scrolled {
-        background: color-mix(in srgb, var(--paper) 72%, transparent);
+        background: color-mix(in srgb, var(--ground) 72%, transparent);
         backdrop-filter: blur(14px) saturate(1.2);
         -webkit-backdrop-filter: blur(14px) saturate(1.2);
-        border-bottom: 1px solid color-mix(in srgb, var(--void) 10%, transparent);
+        border-bottom: 1px solid var(--hairline-soft);
       }
       .site-header.is-hidden { transform: translateY(-110%); }
       .site-header .bar {
@@ -211,48 +296,50 @@ const canonical = new URL(path, site).toString();
       .zone-brand { justify-self: start; }
       .zone-nav { justify-self: center; display: flex; gap: 28px; }
       .zone-cta { justify-self: end; display: flex; align-items: center; gap: 16px; }
-      .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
       .brand-mark {
         width: 22px; height: 22px; border-radius: 50%;
-        border: 2px solid var(--void);
-        background: radial-gradient(circle at 50% 50%, var(--void) 0 4px, transparent 4.5px),
+        border: 2px solid var(--ink);
+        background: radial-gradient(circle at 50% 50%, var(--ink) 0 4px, transparent 4.5px),
           conic-gradient(from 0deg, var(--amber) 0 18%, transparent 18% 100%);
       }
       .brand-word { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em; }
       .brand-word em { font-style: normal; color: var(--mute); }
       .zone-nav a {
         font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em;
-        text-transform: uppercase; text-decoration: none; color: var(--void);
+        text-transform: uppercase; text-decoration: none; color: var(--ink);
         border-bottom: 1px solid transparent; padding-bottom: 2px;
       }
-      .zone-nav a:hover { border-color: var(--amber); }
+      .zone-nav a:hover { border-color: var(--amber); color: var(--amber); }
       .cta {
         font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em;
         text-transform: uppercase; text-decoration: none;
-        background: var(--void); color: var(--paper);
+        background: var(--ink); color: var(--ground);
         padding: 10px 16px; border-radius: 999px;
+        transition: box-shadow 240ms var(--ease-in), color 240ms var(--ease-in);
       }
-      .cta:hover { background: #000; box-shadow: 0 0 0 3px var(--amber); }
+      .cta:hover { box-shadow: 0 0 0 3px var(--amber); color: #000; }
 
       .mobile-nav { display: none; position: relative; }
       .mobile-nav summary {
         list-style: none; cursor: pointer;
         font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em;
-        text-transform: uppercase; border: 1px solid var(--void);
-        padding: 9px 14px; border-radius: 999px; background: var(--paper);
+        text-transform: uppercase; border: 1px solid var(--hairline);
+        padding: 9px 14px; border-radius: 999px; background: var(--ground-1);
+        color: var(--ink);
       }
       .mobile-nav summary::-webkit-details-marker { display: none; }
       .mobile-nav nav {
         position: absolute; right: 0; top: calc(100% + 8px);
-        background: var(--paper); border: 1px solid var(--hairline);
+        background: var(--ground-1); border: 1px solid var(--hairline);
         border-radius: 14px; padding: 8px; min-width: 180px;
         display: flex; flex-direction: column;
       }
       .mobile-nav nav a {
-        padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--void);
+        padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--ink);
         font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
       }
-      .mobile-nav nav a:hover { background: color-mix(in srgb, var(--amber) 22%, var(--paper)); }
+      .mobile-nav nav a:hover { background: var(--amber-dim); color: var(--amber); }
       @media (max-width: 860px) {
         .zone-nav, .zone-cta .micro { display: none; }
         .mobile-nav { display: block; }
@@ -260,25 +347,38 @@ const canonical = new URL(path, site).toString();
         .zone-nav { display: none; }
       }
 
-      main { display: block; padding-top: 64px; }
+      main { display: block; padding-top: 64px; background: var(--ground); }
 
-      /* —- footer —- */
+      /* —- footer with descent cue —- */
       .site-footer {
-        border-top: 1px solid color-mix(in srgb, var(--void) 12%, transparent);
-        background: var(--paper);
+        border-top: 1px solid var(--hairline);
+        background: var(--abyss);
         padding: clamp(32px, 5vw, 64px) clamp(16px, 4vw, 40px) 28px;
       }
-      .footer-canvas-slot { min-height: 2px; }
+      .descent-cue {
+        max-width: 1440px; margin: 0 auto 32px;
+        display: flex; align-items: center; gap: 16px;
+      }
+      .descent-cue .descent-line {
+        flex: 1; height: 1px;
+        background: linear-gradient(90deg, var(--amber), var(--hairline), transparent);
+      }
+      .descent-cue .descent-plus { color: var(--amber); font-family: var(--font-mono); font-size: 18px; }
       .footer-grid {
         max-width: 1440px; margin: 0 auto;
         display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px;
       }
-      .disclaimer { font-size: 14px; line-height: 1.65; max-width: 46ch; color: #333; }
+      .lede-sm { font-size: 15px; line-height: 1.65; max-width: 46ch; color: var(--ink-dim); }
+      .tribute-line { font-size: 12px; font-family: var(--font-mono); letter-spacing: 0.04em; color: var(--mute); margin-top: 16px; }
       .site-footer ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
-      .site-footer a { color: var(--void); }
-      .site-footer a:hover { color: #000; text-decoration-color: var(--amber); }
+      .site-footer a { color: var(--ink); text-decoration-color: var(--hairline); }
+      .site-footer a:hover { color: var(--amber); text-decoration-color: var(--amber); }
       .locations { font-size: 14px; }
+      .locations a { font-size: 14px; }
       .footer-base { max-width: 1440px; margin: 32px auto 0; }
+      @media (max-width: 860px) {
+        .footer-grid { grid-template-columns: 1fr; }
+      }
 
       /* —- scroll-driven chrome reveals (baseline, no GSAP) —- */
       .reveal {
@@ -291,6 +391,10 @@ const canonical = new URL(path, site).toString();
         to { opacity: 1; transform: none; }
       }
 
+      /* Poster never blanks: dark ground under every poster/video */
+      video[poster], img[data-poster-fallback] { background: var(--ground-1); }
+      img[data-poster-fallback] { filter: brightness(0.72) contrast(1.06); }
+
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         *, *::before, *::after {
@@ -300,6 +404,7 @@ const canonical = new URL(path, site).toString();
         }
         .reveal { animation: none; opacity: 1; transform: none; }
         .site-header { transition: none; }
+        .scroll-cue .cue-line { animation: none; }
       }
 
       :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }

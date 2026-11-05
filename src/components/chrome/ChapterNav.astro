@@ -1,7 +1,7 @@
 ---
 interface Item { id: string; label: string; }
 interface Props { chapters: Item[]; label?: string; }
-const { chapters, label = "Chapters" } = Astro.props;
+const { chapters, label = "Sections" } = Astro.props;
 ---
 
 <nav class="chapter-nav" aria-label={label} data-chapter-nav>
@@ -29,23 +29,24 @@ const { chapters, label = "Chapters" } = Astro.props;
   .chapter-nav ol {
     list-style: none; margin: 0; padding: 6px;
     display: flex; gap: 6px; flex-wrap: wrap;
-    background: color-mix(in srgb, var(--paper) 78%, transparent);
+    background: color-mix(in srgb, var(--ground-1) 82%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid color-mix(in srgb, var(--void) 12%, transparent);
+    border: 1px solid var(--hairline);
     border-radius: 999px;
     width: fit-content;
   }
   .chapter-nav a {
     display: inline-flex; align-items: center; gap: 8px;
-    text-decoration: none; color: var(--void);
+    text-decoration: none; color: var(--ink);
     font-family: var(--font-mono); font-size: 11px;
     letter-spacing: 0.12em; text-transform: uppercase;
     padding: 8px 12px; border-radius: 999px;
     border: 1px solid transparent;
   }
-  .chapter-nav a:hover { border-color: var(--void); }
-  .chapter-nav a[aria-current="true"] { background: var(--void); color: var(--paper); }
+  .chapter-nav a:hover { border-color: var(--amber); color: var(--amber); }
+  .chapter-nav a[aria-current="true"] { background: var(--ink); color: var(--ground); }
   .chapter-nav a[aria-current="true"] .n { color: var(--amber); }
-  .n { color: var(--mute); }
+  .n { color: var(--mute); font-variant-numeric: tabular-nums; }
+  .chapter-nav a[aria-current="true"] .n { color: #8a5c00; }
 </style>

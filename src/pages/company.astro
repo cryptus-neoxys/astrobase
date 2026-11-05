@@ -4,49 +4,61 @@ import Chapter from "../components/chrome/Chapter.astro";
 ---
 
 <Base
-  title="Company — Studio Notes | Astrobase Teardown Tribute"
-  description="About this independent tribute prototype: method, timeline, news, and careers placeholders. Original copy throughout."
+  title="Company — Works, Range & Program | Astrobase Showcase"
+  description="Astrobase program showcase: 46,000 sq ft Bengaluru works, 21-acre Anantapur test site, 2026 unveil, 2027 pad, and Dec 2028 orbit target."
   path="/company"
 >
-  <section class="hero">
-    <p class="micro reveal">COMPANY · STUDIO NOTES · 004</p>
-    <h1 class="reveal">A small team studying big departures.</h1>
-    <p class="lede reveal">We build static-first explainers for machines that move. This prototype is a taste study: pale rooms, one amber thread, numbers that admit what they don't know.</p>
-    <p class="myth reveal">Curious as cartographers, careful as weld inspectors.</p>
+  <section class="hero setpiece">
+    <p class="micro reveal">COMPANY · WORKS + RANGE · 004</p>
+    <p class="micro reveal micro-row">BENGALURU 12.97°N 77.59°E <span class="nb" data-c="derived">derived</span> · ANANTAPUR 14.68°N 77.60°E <span class="nb" data-c="derived">derived</span></p>
+    <h1 class="reveal">Bengaluru builds. Anantapur proves.</h1>
+    <p class="lede reveal">A 46,000 sq ft<span class="nb" data-c="confirmed">confirmed</span> works in Bengaluru designs the engines and the stack. A 21-acre<span class="nb" data-c="confirmed">confirmed</span> test site in Anantapur fires them past 200t<span class="nb" data-c="confirmed">confirmed</span> of thrust and 3,000°C<span class="nb" data-c="confirmed">confirmed</span>.</p>
+    <p class="micro reveal micro-row">2026 UNVEIL <span class="nb" data-c="confirmed">confirmed</span> · 2027 PAD <span class="nb" data-c="confirmed">confirmed</span> · DEC 2028 ORBIT <span class="nb" data-c="confirmed">confirmed</span></p>
   </section>
 
-  <Chapter id="method" index="01" kicker="METHOD · HOW WE TELL" title="Declare first, animate later." myth="A good diagram is a promise the motion keeps.">
-    <p>Every page ships as readable static copy with server-rendered gauges. Canvas islands enhance — never replace — the telling. If WebGL fails, the poster and the paragraph remain.</p>
-    <p class="mono">BASELINE: CSS VIEW-TIMELINE · ISLANDS: GSAP INSIDE CANVAS ONLY</p>
+  <hr class="tick-rule" aria-hidden="true" />
+
+  <Chapter id="method" index="01" kicker="SHOWCASE · HOW IT IS PRESENTED" title="Measured numbers, dark stage." spec="STATIC FIRST · CSS VIEW-TIMELINES · ISLANDS OWN CANVAS">
+    <p>Every page ships as readable showcase copy with server-rendered gauges. Canvas islands enhance — never replace — the telling. Chrome animates only through CSS view-timelines; islands own the WebGL canvas.</p>
+    <p class="mono">BASELINE: CSS VIEW-TIMELINE · ISLANDS: CANVAS ONLY</p>
   </Chapter>
 
-  <Chapter id="timeline" index="02" kicker="TIMELINE · PLACEHOLDER" title="From notebook to pad." myth="Slow work, then one fast morning.">
+  <hr class="tick-rule" aria-hidden="true" />
+
+  <Chapter id="sites" index="02" kicker="SITES · WORKS + RANGE" title="Two grounds, one program." spec="46,000 SQ FT · 21-ACRE · >200T / >3,000°C" blueprint>
     <div class="rows">
-      <p><strong>Q1 — Model.</strong> Chamber and mission math drafted in the open. Placeholder entry.</p>
-      <p><strong>Q2 — Mount.</strong> Story canvases docked; posters generated locally, never committed. Placeholder entry.</p>
-      <p><strong>Q3 — Publish.</strong> Static build, film stills, flight notes. Placeholder entry.</p>
+      <p><strong>Bengaluru Works — 46,000 sq ft</strong><span class="nb" data-c="confirmed">confirmed</span>. Design, assembly, and avionics under one roof at 12.97°N 77.59°E<span class="nb" data-c="derived">derived</span>.</p>
+      <p><strong>Anantapur Test — 21-acre</strong><span class="nb" data-c="confirmed">confirmed</span>. Engine and stage firing at 14.68°N 77.60°E<span class="nb" data-c="derived">derived</span>, rated beyond 200t<span class="nb" data-c="confirmed">confirmed</span> thrust and 3,000°C<span class="nb" data-c="confirmed">confirmed</span>.</p>
+      <p><strong>Launch Pad — 2027 target</strong><span class="nb" data-c="confirmed">confirmed</span>. Pad readiness precedes the Dec 2028<span class="nb" data-c="confirmed">confirmed</span> orbital flight.</p>
     </div>
   </Chapter>
 
-  <Chapter id="news" index="03" kicker="NEWS · PLACEHOLDER" title="Notes from the stand." myth="Small updates, honestly dated.">
-    <ul class="list">
-      <li>Stand log 04 — tail-off curve matches plan <span class="micro">PLACEHOLDER</span></li>
-      <li>Stand log 03 — throttle map linearized <span class="micro">PLACEHOLDER</span></li>
-      <li>Stand log 02 — poster palette locked to pale + amber <span class="micro">PLACEHOLDER</span></li>
-    </ul>
+  <hr class="tick-rule" aria-hidden="true" />
+
+  <Chapter id="timeline" index="03" kicker="PROGRAM · MILESTONES" title="Unveil, pad, orbit." spec="2024 → DEC 2028 · FIVE DATED MARKS">
+    <ol class="list">
+      <li><strong>2024</strong><span class="nb" data-c="confirmed">confirmed</span> — program build-up.</li>
+      <li><strong>2025</strong><span class="nb" data-c="confirmed">confirmed</span> — engine and stage testing.</li>
+      <li><strong>2026</strong><span class="nb" data-c="confirmed">confirmed</span> — vehicle unveil.</li>
+      <li><strong>2027</strong><span class="nb" data-c="confirmed">confirmed</span> — launch pad readiness.</li>
+      <li><strong>Dec 2028</strong><span class="nb" data-c="confirmed">confirmed</span> — first orbital flight target.</li>
+    </ol>
   </Chapter>
 
-  <Chapter id="careers" index="04" kicker="CAREERS · PLACEHOLDER" title="Steady hands wanted." myth="We hire people who read the gauge twice.">
-    <p>Open threads: propulsion notes, interactive craft, range documentation. Write one paragraph about something you measured. Humans reply.</p>
-    <p class="mono">STUDIO — BENGALURU · RANGE — SRIHARIKOTA · TEST — KOCHI COAST</p>
+  <hr class="tick-rule" aria-hidden="true" />
+
+  <Chapter id="contact" index="04" kicker="VISIT · FOLLOW" title="See the hardware." spec="BENGALURU · ANANTAPUR · LAUNCH PAD">
+    <p>Follow the showcase: Everest power, launcher recovery, and program milestones — each number labeled confirmed, derived, or est.</p>
+    <p class="mono">EVEREST 800KN<span class="nb" data-c="confirmed">confirmed</span> · LAUNCHER 4 + 1<span class="nb" data-c="confirmed">confirmed</span> · LIFT 8T / 3T<span class="nb" data-c="confirmed">confirmed</span></p>
   </Chapter>
 
   <style>
     .hero { max-width: 1440px; margin: 0 auto; padding: clamp(36px, 6vw, 88px) clamp(16px, 4vw, 40px) 24px; }
-    h1 { font-size: clamp(40px, 6vw, 84px); letter-spacing: -0.03em; line-height: 0.98; margin: 14px 0; max-width: 16ch; }
-    .lede { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.6; max-width: 60ch; }
-    .myth { font-style: italic; color: #333; }
-    .rows p, .list li { line-height: 1.7; max-width: 62ch; }
+    h1 { font-size: clamp(40px, 6vw, 84px); margin: 14px 0; max-width: 16ch; }
+    .micro-row { margin-top: 10px; }
+    .lede { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.6; max-width: 60ch; color: var(--ink-dim); }
+    .rows p, .list li { line-height: 1.7; max-width: 62ch; color: var(--ink-dim); }
+    .rows strong, .list strong { color: var(--ink); }
     .list { padding-left: 20px; display: grid; gap: 10px; }
   </style>
 </Base>

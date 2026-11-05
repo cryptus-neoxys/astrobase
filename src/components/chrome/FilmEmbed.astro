@@ -9,26 +9,39 @@ const { poster, title, film = "", caption = "" } = Astro.props;
 ---
 
 <figure class="film" data-film-embed>
-  <video
-    playsinline
-    preload="metadata"
-    poster={poster}
-    controls
-    aria-label={title}
-    data-film={film || undefined}
-  >
-    {/* Poster only in static output. Island JS attaches src from data-film on interaction. */}
-  </video>
+  <div class="film-frame">
+    <video
+      playsinline
+      preload="metadata"
+      poster={poster}
+      controls
+      aria-label={title}
+      data-film={film || undefined}
+    >
+      {/* Poster only in static output. Island JS attaches src from data-film on interaction. */}
+    </video>
+    <span class="film-tag micro" aria-hidden="true">POSTER · DARK STAGE · VIDEO ON REQUEST</span>
+  </div>
   {caption ? <figcaption class="micro">{caption}</figcaption> : null}
 </figure>
 
 <style>
   .film { margin: 0; display: grid; gap: 10px; }
+  .film-frame {
+    position: relative; overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid var(--hairline);
+    background: var(--ground-1);
+  }
   .film video {
     width: 100%; aspect-ratio: 16 / 9; display: block;
-    background: var(--stage);
-    border-radius: 16px;
-    border: 1px solid color-mix(in srgb, var(--void) 14%, transparent);
+    background: var(--ground-1);
     object-fit: cover;
+  }
+  .film-tag {
+    position: absolute; left: 14px; bottom: 12px;
+    background: color-mix(in srgb, var(--ground) 82%, transparent);
+    border: 1px solid var(--hairline);
+    padding: 6px 10px; border-radius: 999px;
   }
 </style>

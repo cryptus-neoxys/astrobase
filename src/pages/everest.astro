@@ -13,98 +13,111 @@ const chapters = [
 ---
 
 <Base
-  title="Everest Engine — Chamber Study | Astrobase Teardown Tribute"
-  description="Static tribute study of the Everest-class engine: ignition, mainstage, deep throttle, and shutdown. Original copy and CG hooks."
+  title="Everest Engine — 800kN Methalox Showcase | Astrobase"
+  description="Everest engine showcase: 800kN full-flow staged-combustion methalox engine with twin powerheads, regen nozzle, 50–110% throttle, and 60+ flight reuse."
   path="/everest"
 >
-  <section class="hero">
-    <p class="micro reveal">EVEREST · ENGINE STUDY · T ∈ [0, 1.10]</p>
-    <h1 class="reveal">Pressure, shaped into purpose.</h1>
-    <p class="lede reveal">One chamber. One job: convert stored chemistry into measured push, without drama. What follows is a static telling — the live model mounts in the canvas island.</p>
-    <p class="myth reveal">Patient as a dam, fierce as the river it releases.</p>
+  <section class="hero setpiece">
+    <p class="micro reveal">EVEREST · METHALOX FFSC · 800KN <span class="nb" data-c="confirmed">confirmed</span></p>
+    <p class="micro reveal micro-row">LOX 90K <span class="nb" data-c="confirmed">confirmed</span> · CH4 111K <span class="nb" data-c="confirmed">confirmed</span> · 2026 UNVEIL <span class="nb" data-c="confirmed">confirmed</span></p>
+    <h1 class="reveal">Full-flow fire, under control.</h1>
+    <p class="lede reveal">Everest burns liquid oxygen and liquid methane through twin powerheads — one oxidizer-rich, one fuel-rich — into a regeneratively cooled chamber. Thrust is 800kN<span class="nb" data-c="confirmed">confirmed</span> per engine at a vacuum specific impulse near ~340s<span class="nb" data-c="derived">derived</span>, with deep throttle from 50% to 110%<span class="nb" data-c="confirmed">confirmed</span>.</p>
     <dl class="hero-data reveal">
-      <div><dt>Input</dt><dd>Throttle T · 0 → 1.10</dd></div>
-      <div><dt>Phases</dt><dd>4 chapters</dd></div>
-      <div><dt>Models</dt><dd>machines/everest (other swarm)</dd></div>
+      <div><dt>Cycle</dt><dd>FFSC · twin powerheads</dd></div>
+      <div><dt>Valves</dt><dd>OCV + FCV trim</dd></div>
+      <div><dt>Reuse</dt><dd>60+ flights <span class="nb" data-c="confirmed">confirmed</span> · same-day <span class="nb" data-c="confirmed">confirmed</span></dd></div>
     </dl>
+    <p class="micro reveal micro-row">REGEN NOZZLE <span class="nb" data-c="confirmed">confirmed</span> · OCV / FCV <span class="nb" data-c="confirmed">confirmed</span> · SCROLL ↓</p>
   </section>
 
   <GaugeStrip
     island="everest"
     gauges={[
-      { label: "Chamber pressure", value: "12.4", unit: "MPa", confidence: "derived", hint: "Illustrative static value; live model owns truth." },
-      { label: "Thrust", value: "980", unit: "kN", confidence: "est.", hint: "Static placeholder; hydrated by island via textContent." },
-      { label: "Throttle", value: "1.00", unit: "T", confidence: "confirmed", hint: "Input domain confirmed by spec." },
-      { label: "Isp (vac)", value: "342", unit: "s", confidence: "derived" },
+      { label: "Thrust (vac)", value: "800", unit: "kN", confidence: "confirmed", hint: "Rated thrust per Everest engine." },
+      { label: "Vacuum Isp", value: "~340", unit: "s", confidence: "derived", hint: "Derived from cycle performance." },
+      { label: "Throttle range", value: "50–110", unit: "%", confidence: "confirmed", hint: "Rated deep-throttle band." },
+      { label: "Rated flights", value: "60+", unit: "flights", confidence: "confirmed", hint: "Design life per engine with same-day reuse." },
     ]}
   />
 
   <ChapterNav chapters={chapters} />
 
-  {/* Sticky canvas story: canvas + poster fallback. Island JS (GSAP, other swarm) enhances; static stays legible. */}
-  <section class="story" data-story="everest" data-island="everest" aria-label="Everest engine story canvas">
+  {/* Sticky canvas story on a dark ground. Amber marks only the working part. */}
+  <section class="story" data-story="everest" data-island="everest" aria-label="Everest engine showcase canvas">
     <div class="stage">
       <canvas id="everest-canvas" data-canvas="everest" width="1280" height="720" aria-label="Everest engine 3D stage. Static poster shown until island hydrates."></canvas>
       <img
         class="poster-fallback"
         src="/posters/everest-pale.jpg"
-        alt="Pale studio poster of Everest engine — static fallback"
+        alt="Dark stage poster of Everest engine — static fallback"
         loading="eager"
         decoding="async"
         data-poster-fallback
       />
-      <p class="micro stage-note">CANVAS ISLAND · GSAP ONLY INSIDE · STATIC POSTER BELOW</p>
+      <p class="micro stage-note">DARK STAGE · AMBER MARKS THE WORKING PART ONLY</p>
     </div>
 
     <div class="story-note">
       <p class="micro">HOW HYDRATION WORKS</p>
-      <p>SSR numbers above are truth until the island loads. Island scripts update <code>data-gauge-value</code> nodes via <code>textContent</code> and paint this canvas. No GSAP in chrome.</p>
+      <p>SSR numbers above hold until the island loads. Island scripts update <code>data-gauge-value</code> nodes via <code>textContent</code> and paint this canvas. No animation libraries in chrome.</p>
     </div>
   </section>
 
-  <Chapter id="ev-ignition" index="01" kicker="IGNITION · SEQUENCE" title="Light, then commit." myth="Sudden as a struck match, steady as a held breath.">
-    <p>Igniters confirm flame before the valves open fully. The controller watches pressure rise and permits mainstage only when the rise is smooth. Hesitation here saves hardware later.</p>
-    <p class="mono">T 0 → 0.25 · EVENT: IGNITER CONFIRM · CONF: DERIVED</p>
+  <hr class="tick-rule" aria-hidden="true" />
+
+  <Chapter id="ev-ignition" index="01" kicker="IGNITION · TWIN PREBURNERS" title="Light both sides, then commit." spec="LOX 90K · CH4 111K · OCV + FCV SEQUENCE" blueprint>
+    <p>Each powerhead lights its own preburner — oxidizer-rich on one side, fuel-rich on the other — before the main valves open. The oxidizer control valve and fuel control valve meter the rise so pressure climbs smoothly into mainstage.</p>
+    <p class="mono">PROPELLANTS LOX 90K<span class="nb" data-c="confirmed">confirmed</span> / CH4 111K<span class="nb" data-c="confirmed">confirmed</span></p>
   </Chapter>
 
-  <Chapter id="ev-mainstage" index="02" kicker="MAINSTAGE · FULL PUSH" title="The long, level roar." myth="Like a choir holding one note so the hall itself hums.">
-    <p>At full throttle the chamber finds its voice — flow, pressure, and cooling in balance. The mount reads load the way a scale reads weight: constantly, without comment.</p>
-    <p class="mono">T 0.90 → 1.00 · THRUST ≈ 980 KN · CONF: EST.</p>
+  <hr class="tick-rule" aria-hidden="true" />
+
+  <Chapter id="ev-mainstage" index="02" kicker="MAINSTAGE · 800KN" title="The long, level push." spec="800KN RATED · ~340S VAC ISP · REGEN CHAMBER" blueprint>
+    <p>At full thrust the chamber delivers 800kN<span class="nb" data-c="confirmed">confirmed</span> per engine. Methane regeneratively cools the nozzle before injection, so the wall survives the same heat it harvests. Vacuum performance sits near ~340s<span class="nb" data-c="derived">derived</span>.</p>
+    <p class="mono">THRUST 800KN<span class="nb" data-c="confirmed">confirmed</span> · ISP ~340S<span class="nb" data-c="derived">derived</span></p>
   </Chapter>
 
-  <Chapter id="ev-throttle" index="03" kicker="THROTTLE · DEEP RANGE" title="Strength, turned down gently." myth="Power that can whisper is trusted to shout.">
-    <p>Push past unity to 1.10 for ascent margin, or ease back for limits. The valve map is linearized so a pilot's hand and an autopilot's loop agree on what a percent means.</p>
-    <p class="mono">T 0.40 → 1.10 · MAP: LINEARIZED · CONF: CONFIRMED DOMAIN</p>
+  <hr class="tick-rule" aria-hidden="true" />
+
+  <Chapter id="ev-throttle" index="03" kicker="THROTTLE · 50–110%" title="Half power to overdrive." spec="DEEP THROTTLE · OCV / FCV TRIM · LANDING + ASCENT MARGIN">
+    <p>Everest throttles from 50% to 110%<span class="nb" data-c="confirmed">confirmed</span>. Low end enables booster landing burns; past 100% buys ascent margin. OCV and FCV trim mixture ratio across the band so efficiency stays flat.</p>
+    <p class="mono">BAND 50–110%<span class="nb" data-c="confirmed">confirmed</span></p>
   </Chapter>
 
-  <Chapter id="ev-shutdown" index="04" kicker="SHUTDOWN · TAIL-OFF" title="Close the tap, keep the dignity." myth="Even thunder learns how to leave a room quietly.">
-    <p>Valves sequence shut, residuals vent, pressure decays along a planned curve. A clean tail-off is the difference between a landing and litter.</p>
-    <p class="mono">T → 0 · PURGE + VENT · CONF: DERIVED</p>
+  <hr class="tick-rule" aria-hidden="true" />
+
+  <Chapter id="ev-shutdown" index="04" kicker="SHUTDOWN · REUSE" title="Shut down, fly again today." spec="60+ FLIGHTS · SAME-DAY TURNAROUND · PLANNED TAIL-OFF">
+    <p>Valves sequence shut along a planned tail-off curve, residuals vent, and the engine safes for recovery. Each Everest is rated for 60+ flights<span class="nb" data-c="confirmed">confirmed</span> with same-day<span class="nb" data-c="confirmed">confirmed</span> turnaround between missions.</p>
+    <p class="mono">LIFE 60+ FLIGHTS<span class="nb" data-c="confirmed">confirmed</span> · REUSE SAME-DAY<span class="nb" data-c="confirmed">confirmed</span></p>
   </Chapter>
 
   <style>
     .hero { max-width: 1440px; margin: 0 auto; padding: clamp(36px, 6vw, 88px) clamp(16px, 4vw, 40px) 24px; }
-    h1 { font-size: clamp(40px, 6vw, 88px); letter-spacing: -0.03em; line-height: 0.98; margin: 14px 0; }
-    .lede { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.6; max-width: 60ch; }
-    .myth { font-style: italic; color: #333; }
+    h1 { font-size: clamp(40px, 6vw, 88px); margin: 14px 0; }
+    .micro-row { margin-top: 10px; }
+    .lede { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.6; max-width: 60ch; color: var(--ink-dim); }
     .hero-data { display: flex; gap: 28px; flex-wrap: wrap; margin: 18px 0 0; }
     .hero-data dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
-    .hero-data dd { margin: 0; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .hero-data dd { margin: 0; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); }
     :global(.gauges) { max-width: 1440px; margin: 12px auto; width: calc(100% - clamp(32px, 8vw, 80px)); }
     .story { max-width: 1440px; margin: 24px auto 0; padding: 0 clamp(16px, 4vw, 40px); }
     .stage {
       position: sticky; top: 64px;
-      height: 65vh; min-height: 440px; max-height: 740px;
+      height: 72vh; min-height: 480px; max-height: 780px;
       border-radius: 18px; overflow: hidden;
-      border: 1px solid color-mix(in srgb, var(--void) 12%, transparent);
-      background: var(--stage);
+      border: 1px solid var(--hairline);
+      background: linear-gradient(180deg, #141518, #0d0d0d);
     }
-    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .stage::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(13,13,13,0.25), transparent 30%, transparent 70%, rgba(13,13,13,0.55));
+    }
+    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--ground-1); }
     .poster-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     /* Island hides poster once WebGL is live; static keeps it. */
     .stage.is-live .poster-fallback { display: none; }
-    .stage-note { position: absolute; left: 14px; bottom: 12px; background: color-mix(in srgb, var(--paper) 86%, transparent); padding: 6px 10px; border-radius: 999px; }
-    .story-note { max-width: 68ch; line-height: 1.7; padding: 18px 4px; color: #333; }
-    .story-note code { font-family: var(--font-mono); font-size: 13px; background: #eee; padding: 1px 6px; border-radius: 6px; }
+    .stage-note { position: absolute; left: 14px; bottom: 12px; z-index: 2; background: color-mix(in srgb, var(--ground) 84%, transparent); border: 1px solid var(--hairline); padding: 6px 10px; border-radius: 999px; }
+    .story-note { max-width: 68ch; line-height: 1.7; padding: 18px 4px; color: var(--ink-dim); }
+    .story-note code { font-family: var(--font-mono); font-size: 13px; background: rgba(248,250,255,0.08); padding: 1px 6px; border-radius: 6px; color: var(--ink); }
   </style>
 </Base>

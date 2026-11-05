@@ -13,95 +13,108 @@ const chapters = [
 ---
 
 <Base
-  title="Launcher — Staged Mission Study | Astrobase Teardown Tribute"
-  description="Static tribute study of staged ascent: liftoff, Max-Q, MECO, and orbit insertion across a 500-second mission clock. Original copy and CG hooks."
+  title="Launcher — Reusable 4+1 Showcase | Astrobase"
+  description="Launcher showcase: 4+1 Everest engines, 8t expendable and 3t reusable lift, 4m stainless-steel airframe with return-to-launch-site recovery."
   path="/launcher"
 >
-  <section class="hero">
-    <p class="micro reveal">LAUNCHER · MISSION STUDY · T ∈ [0, 500]S</p>
-    <h1 class="reveal">Climb by letting go.</h1>
-    <p class="lede reveal">A launcher is a tower that unbuilds itself on the way up. Four chapters, one clock, and a canvas island that will fly the curve while this static copy holds the facts.</p>
-    <p class="myth reveal">Graceful as a crane shedding ballast to clear the skyline.</p>
+  <section class="hero setpiece">
+    <p class="micro reveal">LAUNCHER · REUSABLE STACK · 4 + 1 ENGINES <span class="nb" data-c="confirmed">confirmed</span></p>
+    <p class="micro reveal micro-row">8T EXPENDABLE <span class="nb" data-c="confirmed">confirmed</span> · 3T REUSABLE <span class="nb" data-c="confirmed">confirmed</span> · 4M DIA <span class="nb" data-c="confirmed">confirmed</span></p>
+    <h1 class="reveal">Four boost. One sustains. One returns.</h1>
+    <p class="lede reveal">Five Everest engines fly the stack: four boosters plus one center sustainer<span class="nb" data-c="confirmed">confirmed</span>. The 4m<span class="nb" data-c="confirmed">confirmed</span> stainless-steel airframe lifts 8t<span class="nb" data-c="confirmed">confirmed</span> expendable — or 3t<span class="nb" data-c="confirmed">confirmed</span> reusable with the booster returned to the launch site.</p>
     <dl class="hero-data reveal">
-      <div><dt>Clock</dt><dd>Mission T · 0 → 500 s</dd></div>
-      <div><dt>Chapters</dt><dd>4 events</dd></div>
-      <div><dt>Models</dt><dd>machines/vehicle (other swarm)</dd></div>
+      <div><dt>Airframe</dt><dd>Stainless steel <span class="nb" data-c="confirmed">confirmed</span></dd></div>
+      <div><dt>Recovery</dt><dd>RTLS <span class="nb" data-c="confirmed">confirmed</span></dd></div>
+      <div><dt>Propulsion</dt><dd>Everest FFSC <span class="nb" data-c="confirmed">confirmed</span></dd></div>
     </dl>
+    <p class="micro reveal micro-row">DEC 2028 ORBIT <span class="nb" data-c="confirmed">confirmed</span> · SCROLL ↓</p>
   </section>
 
   <GaugeStrip
     island="vehicle"
     gauges={[
-      { label: "Altitude", value: "0.0", unit: "km", confidence: "derived", hint: "Static at T=0; island advances via textContent." },
-      { label: "Velocity", value: "0", unit: "m/s", confidence: "derived" },
-      { label: "Mission T", value: "0.0", unit: "s", confidence: "confirmed" },
-      { label: "Downrange", value: "0.0", unit: "km", confidence: "est." },
+      { label: "Engine layout", value: "4+1", unit: "Everest", confidence: "confirmed", hint: "Four boost plus one center sustainer." },
+      { label: "Lift, expendable", value: "8", unit: "t", confidence: "confirmed", hint: "Rated payload, expendable mode." },
+      { label: "Lift, reusable", value: "3", unit: "t", confidence: "confirmed", hint: "Rated payload with booster recovery." },
+      { label: "Airframe dia.", value: "4", unit: "m", confidence: "confirmed", hint: "Stainless-steel airframe diameter." },
     ]}
   />
 
   <ChapterNav chapters={chapters} />
 
-  <section class="story" data-story="vehicle" data-island="vehicle" aria-label="Launcher mission story canvas">
+  <section class="story" data-story="vehicle" data-island="vehicle" aria-label="Launcher mission showcase canvas">
     <div class="stage">
       <canvas id="vehicle-canvas" data-canvas="vehicle" width="1280" height="720" aria-label="Launcher 3D mission stage. Static poster shown until island hydrates."></canvas>
       <img
         class="poster-fallback"
         src="/posters/vehicle-pale.jpg"
-        alt="Pale studio poster of launcher stack — static fallback"
+        alt="Dark stage poster of launcher stack — static fallback"
         loading="eager"
         decoding="async"
         data-poster-fallback
       />
-      <p class="micro stage-note">CANVAS ISLAND · GSAP ONLY INSIDE · STATIC POSTER BELOW</p>
+      <p class="micro stage-note">DARK STAGE · AMBER MARKS THE WORKING PART ONLY</p>
     </div>
     <div class="story-note">
       <p class="micro">HOW HYDRATION WORKS</p>
-      <p>Gauges render server-side at T=0. The vehicle island steps the mission clock and writes new numbers into <code>data-gauge-value</code> spans. Chrome never runs GSAP.</p>
+      <p>Gauges render server-side with rated values. The vehicle island steps the mission and writes new numbers into <code>data-gauge-value</code> spans. Chrome never runs animation libraries.</p>
     </div>
   </section>
 
-  <Chapter id="lv-liftoff" index="01" kicker="LIFTOFF · T+0" title="Commit when the pad lets go." myth="Heavy as a building, sudden as a released breath.">
-    <p>Thrust exceeds weight and the hold-downs release. The first seconds are vertical by discipline — clear the tower, then begin the lean into downrange.</p>
-    <p class="mono">T 0 → 12S · PITCH: VERTICAL → 2° · CONF: DERIVED</p>
+  <hr class="tick-rule" aria-hidden="true" />
+
+  <Chapter id="lv-liftoff" index="01" kicker="LIFTOFF · FIVE EVERESTS" title="Commit on five flames." spec="4 + 1 EVEREST · 800KN EACH · STEEL STACK" blueprint>
+    <p>All five Everest engines light — four boost, one sustainer — each rated at 800kN<span class="nb" data-c="confirmed">confirmed</span>. Thrust exceeds weight and the hold-downs release; the stack climbs vertically to clear the tower before pitching downrange.</p>
+    <p class="mono">ENGINES 4 + 1<span class="nb" data-c="confirmed">confirmed</span> · THRUST 800KN EACH<span class="nb" data-c="confirmed">confirmed</span></p>
   </Chapter>
 
-  <Chapter id="lv-maxq" index="02" kicker="MAX-Q · PRESSURE PEAK" title="Throttle through the thick air." myth="Swimming hardest where the water is heaviest, then gliding.">
-    <p>Dynamic pressure peaks as speed builds in still-dense air. Engines ease back, structure breathes, then full push returns once the sky thins. Paraphrased plainly: the craft endures its toughest shove early, like a runner leaning into a headwind before the turn.</p>
-    <p class="mono">T ≈ 65S · THROTTLE DIP · CONF: EST.</p>
+  <hr class="tick-rule" aria-hidden="true" />
+
+  <Chapter id="lv-maxq" index="02" kicker="MAX-Q · THROTTLE DIP" title="Ease off in thick air." spec="50–110% BAND · EVEREST DEEP THROTTLE" blueprint>
+    <p>Dynamic pressure peaks while the air is still dense. Everest throttles down inside its 50–110%<span class="nb" data-c="confirmed">confirmed</span> band, then returns to full push as the sky thins — structure spared, performance kept.</p>
+    <p class="mono">THROTTLE 50–110%<span class="nb" data-c="confirmed">confirmed</span></p>
   </Chapter>
 
-  <Chapter id="lv-meco" index="03" kicker="MECO · STAGE AWAY" title="The planned goodbye." myth="A relay runner's handoff, practiced until it looks easy.">
-    <p>Main engines cut, the spent stage separates, and the upper stage lights. Mass discarded is velocity earned — the equation made visible.</p>
-    <p class="mono">T ≈ 160S · EVENT: SEP + IGNITION · CONF: DERIVED</p>
+  <hr class="tick-rule" aria-hidden="true" />
+
+  <Chapter id="lv-meco" index="03" kicker="MECO · BOOSTER RETURN" title="The booster comes home." spec="RTLS RECOVERY · STAINLESS AIRFRAME · 4M DIA">
+    <p>Boost engines cut and the reusable stage separates for return to the launch site<span class="nb" data-c="confirmed">confirmed</span>. The stainless-steel<span class="nb" data-c="confirmed">confirmed</span> 4m<span class="nb" data-c="confirmed">confirmed</span> airframe takes reentry heating; the center Everest sustainer keeps pushing the upper stack.</p>
+    <p class="mono">RECOVERY RTLS<span class="nb" data-c="confirmed">confirmed</span> · DIA 4M<span class="nb" data-c="confirmed">confirmed</span></p>
   </Chapter>
 
-  <Chapter id="lv-orbit" index="04" kicker="ORBIT · INSERTION" title="Fall, but miss forever." myth="Balance found at eight kilometers a second — falling around the world instead of into it.">
-    <p>Final burn circularizes. Velocity steady, altitude held, payload doors open to a quiet new workplace. The clock stops mattering; the orbit keeps the time.</p>
-    <p class="mono">T ≈ 480S · V ≈ 7.8 KM/S · CONF: EST.</p>
+  <hr class="tick-rule" aria-hidden="true" />
+
+  <Chapter id="lv-orbit" index="04" kicker="ORBIT · PAYLOAD" title="Deliver, then deliver again." spec="8T EXPENDABLE / 3T REUSABLE · DEC 2028 TARGET">
+    <p>The upper stage circularizes and deploys. Expendable mode delivers 8t<span class="nb" data-c="confirmed">confirmed</span>; with booster recovery the stack delivers 3t<span class="nb" data-c="confirmed">confirmed</span>. First orbital flight targets Dec 2028<span class="nb" data-c="confirmed">confirmed</span>.</p>
+    <p class="mono">LIFT 8T / 3T<span class="nb" data-c="confirmed">confirmed</span> · ORBIT DEC 2028<span class="nb" data-c="confirmed">confirmed</span></p>
   </Chapter>
 
   <style>
     .hero { max-width: 1440px; margin: 0 auto; padding: clamp(36px, 6vw, 88px) clamp(16px, 4vw, 40px) 24px; }
-    h1 { font-size: clamp(40px, 6vw, 88px); letter-spacing: -0.03em; line-height: 0.98; margin: 14px 0; }
-    .lede { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.6; max-width: 60ch; }
-    .myth { font-style: italic; color: #333; }
+    h1 { font-size: clamp(40px, 6vw, 88px); margin: 14px 0; }
+    .micro-row { margin-top: 10px; }
+    .lede { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.6; max-width: 60ch; color: var(--ink-dim); }
     .hero-data { display: flex; gap: 28px; flex-wrap: wrap; margin: 18px 0 0; }
     .hero-data dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
-    .hero-data dd { margin: 0; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .hero-data dd { margin: 0; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); }
     :global(.gauges) { max-width: 1440px; margin: 12px auto; width: calc(100% - clamp(32px, 8vw, 80px)); }
     .story { max-width: 1440px; margin: 24px auto 0; padding: 0 clamp(16px, 4vw, 40px); }
     .stage {
       position: sticky; top: 64px;
-      height: 68vh; min-height: 440px; max-height: 760px;
+      height: 72vh; min-height: 480px; max-height: 780px;
       border-radius: 18px; overflow: hidden;
-      border: 1px solid color-mix(in srgb, var(--void) 12%, transparent);
-      background: var(--stage);
+      border: 1px solid var(--hairline);
+      background: linear-gradient(180deg, #141518, #0d0d0d);
     }
-    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .stage::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(13,13,13,0.25), transparent 30%, transparent 70%, rgba(13,13,13,0.55));
+    }
+    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--ground-1); }
     .poster-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .stage.is-live .poster-fallback { display: none; }
-    .stage-note { position: absolute; left: 14px; bottom: 12px; background: color-mix(in srgb, var(--paper) 86%, transparent); padding: 6px 10px; border-radius: 999px; }
-    .story-note { max-width: 68ch; line-height: 1.7; padding: 18px 4px; color: #333; }
-    .story-note code { font-family: var(--font-mono); font-size: 13px; background: #eee; padding: 1px 6px; border-radius: 6px; }
+    .stage-note { position: absolute; left: 14px; bottom: 12px; z-index: 2; background: color-mix(in srgb, var(--ground) 84%, transparent); border: 1px solid var(--hairline); padding: 6px 10px; border-radius: 999px; }
+    .story-note { max-width: 68ch; line-height: 1.7; padding: 18px 4px; color: var(--ink-dim); }
+    .story-note code { font-family: var(--font-mono); font-size: 13px; background: rgba(248,250,255,0.08); padding: 1px 6px; border-radius: 6px; color: var(--ink); }
   </style>
 </Base>

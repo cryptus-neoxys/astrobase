@@ -1,23 +1,39 @@
 :root {
-  /* Re-implemented taste, own token names (cf. Troop A audit — do not copy chunk names) */
-  --void: #0d0d0d;
-  --stage: #111214;
-  --abyss: #020203;
-  --paper: #f8faff;
-  --hairline: #a9a9a9;
-  --mute: #898989;
-  --amber: #ffb829;
-  --glass: #6b6b6b80;
-  --glass-dark: #37373780;
+  /* Showcase dark-first system — own names, own values */
+  color-scheme: dark;
 
-  /* 1440-unit fluid system (own name, same math as observed) */
+  --ground: #0d0d0d;
+  --ground-1: #111214;
+  --ground-2: #181a1e;
+  --abyss: #060607;
+
+  --ink: #f8faff;
+  --ink-dim: #c9d1de;
+  --mute: #8b93a3;
+
+  --hairline: rgba(248, 250, 255, 0.14);
+  --hairline-soft: rgba(248, 250, 255, 0.08);
+
+  --amber: #ffb829;
+  --amber-dim: rgba(255, 184, 41, 0.16);
+
+  --blueprint-line: rgba(248, 250, 255, 0.07);
+  --blueprint-line-strong: rgba(248, 250, 255, 0.12);
+
+  /* Legacy aliases — islands may reference these; keep mapped to dark system */
+  --void: #0d0d0d;
+  --paper: #f8faff;
+  --stage: #111214;
+  --glass: rgba(107, 107, 107, 0.5);
+  --glass-dark: rgba(24, 26, 30, 0.72);
+
+  /* 1440-unit fluid system */
   --u: clamp(0.5px, 100vw / 1440, 1px);
 
-  /* Teardown taste constants (Troop D §1.8) */
   --ease-in: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out: cubic-bezier(0.6, 0, 0.9, 0.35);
   --ease-state: cubic-bezier(0.65, 0, 0.35, 1);
 
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }
